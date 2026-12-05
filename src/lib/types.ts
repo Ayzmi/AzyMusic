@@ -37,6 +37,19 @@ export interface AudiusTrack {
   streamUrl: string;
 }
 
+export interface PreviewTrack {
+  id: string;
+  title: string;
+  artist: string;
+  album: string;
+  duration: number;
+  artwork: string | null;
+  previewUrl: string;
+  storeUrl: string;
+  store: string;
+  genre: string | null;
+}
+
 export interface LyricLine {
   time: number;
   text: string;
@@ -48,7 +61,7 @@ export interface Lyrics {
   plain: string | null;
 }
 
-export type SourceKind = "local" | "audius";
+export type SourceKind = "local" | "audius" | "preview";
 
 export interface PlayableTrack {
   key: string;
@@ -60,4 +73,6 @@ export interface PlayableTrack {
   duration: number;
   artwork: string | null;
   streamUrl: string;
+  externalUrl?: string;
+  store?: string;
 }

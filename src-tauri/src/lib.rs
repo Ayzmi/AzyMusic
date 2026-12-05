@@ -3,6 +3,7 @@ mod db;
 mod library;
 mod lyrics;
 mod models;
+mod previews;
 
 use std::path::PathBuf;
 use tauri::Manager;
@@ -20,6 +21,7 @@ pub fn open_db(state: &AppState) -> Result<rusqlite::Connection, String> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;
             let artwork_dir = data_dir.join("artwork");
@@ -44,6 +46,7 @@ pub fn run() {
             library::remove_from_playlist,
             audius::audius_trending,
             audius::audius_search,
+            previews::preview_search,
             lyrics::fetch_lyrics,
         ])
         .run(tauri::generate_context!())

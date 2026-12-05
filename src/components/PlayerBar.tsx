@@ -75,7 +75,11 @@ export function PlayerBar() {
         </div>
         {current && (
           <span className={`source-badge ${current.source}`}>
-            {current.source === "local" ? "Lokal" : "Audius"}
+            {current.source === "local"
+              ? "Lokal"
+              : current.source === "audius"
+                ? "Audius"
+                : "Preview"}
           </span>
         )}
       </div>

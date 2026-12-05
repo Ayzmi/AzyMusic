@@ -23,6 +23,7 @@ Butuh Microsoft Edge WebView2 Runtime. Windows 10/11 yang sudah diperbarui biasa
 - Scan folder musik: MP3, FLAC, M4A, AAC, OGG, Opus, WAV, WMA.
 - Metadata dan cover dibaca langsung dari tag file.
 - Streaming lagu penuh dari Audius.
+- Preview resmi 30 detik dari iTunes dan Deezer, lengkap dengan tautan ke Spotify, YouTube Music, dan Apple Music.
 - Lirik sinkron dari LRCLIB, mengikuti posisi lagu.
 - Playlist, antrean, shuffle, repeat, dan pencarian.
 - Database lokal di `%APPDATA%\dev.azy.music`. Tidak ada telemetri.
@@ -73,7 +74,7 @@ scripts/          generator ikon
 
 ## Catatan
 
-AzyMusic tidak mengambil audio dari Spotify, YouTube, atau layanan berlangganan. Yang diputar hanya file milik pengguna, katalog Audius melalui API publik, dan lirik dari LRCLIB.
+AzyMusic tidak mengambil audio dari Spotify, YouTube, atau layanan berlangganan. Yang diputar hanya file milik pengguna, katalog Audius melalui API publik, preview resmi 30 detik dari iTunes/Deezer, dan lirik dari LRCLIB. Lagu penuh dari katalog berbayar dibuka melalui aplikasi resmi masing-masing.
 
 ## Lisensi
 

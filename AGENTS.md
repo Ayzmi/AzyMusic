@@ -18,7 +18,7 @@ Jalankan dari root proyek.
 | `npm run build:vite` | typecheck TypeScript + build frontend ke `dist/` |
 | `npm run build` | build release + installer Tauri |
 | `cargo check` | cek backend (jalankan di `src-tauri/`) |
-| `cargo test --lib` | unit test parser lirik (3 test) |
+| `cargo test --lib` | unit test parser lirik dan dedupe preview (4 test) |
 
 Cargo sering tidak ada di PATH. Pakai `C:\Users\algi_\.cargo\bin\cargo.exe` atau tambahkan `%USERPROFILE%\.cargo\bin` ke PATH.
 
@@ -31,7 +31,8 @@ Cargo sering tidak ada di PATH. Pakai `C:\Users\algi_\.cargo\bin\cargo.exe` atau
 - `library.rs` — scan folder (walkdir + lofty), ekstraksi cover ke folder artwork, CRUD playlist, event `scan-progress`.
 - `audius.rs` — host API Audius (cache 10 menit), trending, search, URL stream.
 - `lyrics.rs` — LRCLIB `get` lalu fallback `search`, parser LRC, unit test.
-- `models.rs` — struct serde untuk Track, Playlist, AudiusTrack, Lyrics.
+- `previews.rs` — pencarian preview resmi 30 detik dari iTunes (country=ID) dan Deezer, dedupe berdasarkan judul + artis, unit test.
+- `models.rs` — struct serde untuk Track, Playlist, AudiusTrack, PreviewTrack, Lyrics.
 
 Semua command didaftarkan di `generate_handler!` pada `lib.rs`. Kalau menambah command, tambahkan juga wrapper di `src/lib/api.ts`.
 
@@ -45,6 +46,8 @@ Semua command didaftarkan di `generate_handler!` pada `lib.rs`. Kalau menambah c
 - `lib/library.ts` — Zustand store library, playlist, scan.
 - `lib/ui.ts` — Zustand store view, overlay, toast.
 - `styles/` — CSS manual (`base`, `layout`, `views`), diimpor dari `styles.css`.
+
+Sumber track ada di `PlayableTrack.source`: `local`, `audius`, atau `preview`. Preview selalu 30 detik dan membawa `externalUrl` ke toko resmi. Tautan eksternal dibuka lewat `@tauri-apps/plugin-opener` (`openUrl`), bukan `window.open`.
 
 ## Konvensi
 
@@ -67,13 +70,15 @@ Semua command didaftarkan di `generate_handler!` pada `lib.rs`. Kalau menambah c
 
 ## Batasan yang harus dijaga
 
-- Hanya boleh memutar file lokal pengguna, katalog Audius via API publik, dan lirik LRCLIB.
+- Hanya boleh memutar file lokal pengguna, katalog Audius via API publik, preview resmi 30 detik dari iTunes/Deezer, dan lirik LRCLIB.
 - Jangan menambahkan ekstraksi audio dari Spotify, YouTube, atau layanan berbayar. Integrasi Spotify harus lewat SDK resmi dan akun pengguna.
+- Preview harus tetap diberi label jelas dan selalu menyertakan tautan ke lagu penuh di layanan resmi.
 - Jangan mengubah atau menghapus file musik pengguna. Aplikasi hanya membaca file dan menulis database serta cover cache.
 
 ## Hal yang mudah bikin rusak
 
 - `tauri.conf.json`: `assetProtocol.scope` harus `["**"]` agar file dari folder mana pun bisa diputar. CSP saat ini `null` karena cover Audius dimuat dari domain dinamis.
+- `capabilities/default.json` memuat `opener:default` agar tautan preview bisa dibuka di browser. Tanpa izin itu `openUrl` akan gagal.
 - `scan-progress` adalah satu-satunya event backend yang dipakai UI. Payload: `{ scanned, total, added }`.
 - Scan memakai `INSERT OR IGNORE` berdasarkan path unik; scan ulang tidak menggandakan lagu.
 - Player adalah singleton module-level. Semua event audio dipasang sekali di `lib/player.ts`.
@@ -87,9 +92,10 @@ Setelah perubahan besar, minimal cek:
 2. Scan folder berisi file audio; metadata dan cover muncul.
 3. Putar file lokal, seek, volume, next/prev.
 4. Cari dan putar lagu Audius.
-5. Buka NowPlaying; lirik muncul dan baris aktif mengikuti lagu.
-6. Buat playlist, tambah/hapus lagu, hapus playlist.
-7. `npm run build`, lalu jalankan exe portable tanpa install.
+5. Cari lagu Indonesia (mis. “Bertaut”), putar preview 30 detik, dan pastikan tombol tautan membuka browser.
+6. Buka NowPlaying; lirik muncul dan baris aktif mengikuti lagu.
+7. Buat playlist, tambah/hapus lagu, hapus playlist.
+8. `npm run build`, lalu jalankan exe portable tanpa install.
 
 ## Catatan lingkungan
 

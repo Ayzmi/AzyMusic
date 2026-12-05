@@ -4,6 +4,7 @@ import type {
   Lyrics,
   Playlist,
   PlayableTrack,
+  PreviewTrack,
   ScanResult,
   Track,
 } from "./types";
@@ -26,6 +27,9 @@ export const api = {
   audiusTrending: () => invoke<AudiusTrack[]>("audius_trending"),
   audiusSearch: (query: string) =>
     invoke<AudiusTrack[]>("audius_search", { query }),
+
+  previewSearch: (query: string) =>
+    invoke<PreviewTrack[]>("preview_search", { query }),
 
   fetchLyrics: (
     trackName: string,
@@ -65,6 +69,22 @@ export const api = {
       duration: track.duration,
       artwork: track.artwork,
       streamUrl: track.streamUrl,
+    };
+  },
+
+  toPreviewPlayable(track: PreviewTrack): PlayableTrack {
+    return {
+      key: `preview:${track.id}`,
+      source: "preview",
+      id: track.id,
+      title: track.title,
+      artist: track.artist,
+      album: track.album,
+      duration: 30,
+      artwork: track.artwork,
+      streamUrl: track.previewUrl,
+      externalUrl: track.storeUrl,
+      store: track.store,
     };
   },
 };

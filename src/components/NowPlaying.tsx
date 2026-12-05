@@ -1,4 +1,5 @@
-import { ChevronDown, Loader2, Music2 } from "lucide-react";
+import { openUrl } from "@tauri-apps/plugin-opener";
+import { ChevronDown, ExternalLink, Loader2, Music2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../lib/api";
 import { formatTime } from "../lib/format";
@@ -14,6 +15,7 @@ const lyricsCache = new Map<string, Lyrics | null>();
 export function NowPlaying() {
   const open = useUi((s) => s.nowPlayingOpen);
   const setOpen = useUi((s) => s.setNowPlayingOpen);
+  const toast = useUi((s) => s.toast);
   const queue = usePlayer((s) => s.queue);
   const index = usePlayer((s) => s.index);
   const current = index >= 0 ? queue[index] : undefined;
@@ -111,8 +113,26 @@ export function NowPlaying() {
           <div className="np-head-left">
             <span className="eyebrow">Sekarang diputar</span>
             <span className={`source-badge ${current.source}`}>
-              {current.source === "local" ? "Lokal" : "Audius"}
+              {current.source === "local"
+                ? "Lokal"
+                : current.source === "audius"
+                  ? "Audius"
+                  : "Preview"}
             </span>
+            {current.source === "preview" && current.externalUrl && (
+              <button
+                type="button"
+                className="np-open"
+                onClick={() => {
+                  openUrl(current.externalUrl!).catch(() => {
+                    toast("Tidak bisa membuka tautan di browser.", "error");
+                  });
+                }}
+              >
+                <ExternalLink size={13} />
+                Buka lagu penuh
+              </button>
+            )}
           </div>
           <button
             type="button"
@@ -136,6 +156,11 @@ export function NowPlaying() {
             <p className="np-artist">
               {current.artist} <span>·</span> {current.album}
             </p>
+            {current.source === "preview" && (
+              <p className="np-preview-note">
+                Preview 30 detik dari {current.store ?? "layanan resmi"}.
+              </p>
+            )}
 
             <PlayerControls large />
 

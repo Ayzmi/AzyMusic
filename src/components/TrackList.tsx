@@ -1,4 +1,5 @@
-import { Clock3, Play, Plus, X } from "lucide-react";
+import { openUrl } from "@tauri-apps/plugin-opener";
+import { Clock3, ExternalLink, Play, Plus, X } from "lucide-react";
 import { usePlayer } from "../lib/player";
 import { formatTime } from "../lib/format";
 import type { PlayableTrack } from "../lib/types";
@@ -21,6 +22,7 @@ export function TrackList({
   const currentIndex = usePlayer((s) => s.index);
   const isPlaying = usePlayer((s) => s.isPlaying);
   const openPicker = useUi((s) => s.openPicker);
+  const toast = useUi((s) => s.toast);
 
   const currentKey =
     currentIndex >= 0 ? queue[currentIndex]?.key : undefined;
@@ -81,7 +83,12 @@ export function TrackList({
             <div className="tr-main">
               <Cover src={track.artwork} alt={track.title} size={40} />
               <div className="tr-titles">
-                <div className="tr-title">{track.title}</div>
+                <div className="tr-title">
+                  {track.title}
+                  {track.source === "preview" && (
+                    <span className="preview-tag">Preview</span>
+                  )}
+                </div>
                 <div className="tr-sub">{track.artist}</div>
               </div>
             </div>
@@ -105,6 +112,21 @@ export function TrackList({
                   }}
                 >
                   <Plus size={16} />
+                </button>
+              )}
+              {track.source === "preview" && track.externalUrl && (
+                <button
+                  type="button"
+                  className="row-action"
+                  title={`Buka di ${track.store ?? "layanan resmi"}`}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    openUrl(track.externalUrl!).catch(() => {
+                      toast("Tidak bisa membuka tautan di browser.", "error");
+                    });
+                  }}
+                >
+                  <ExternalLink size={15} />
                 </button>
               )}
               {onRemove && (

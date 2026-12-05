@@ -49,6 +49,21 @@ pub struct AudiusTrack {
 
 #[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
+pub struct PreviewTrack {
+    pub id: String,
+    pub title: String,
+    pub artist: String,
+    pub album: String,
+    pub duration: f64,
+    pub artwork: Option<String>,
+    pub preview_url: String,
+    pub store_url: String,
+    pub store: String,
+    pub genre: Option<String>,
+}
+
+#[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
 pub struct LyricLine {
     pub time: f64,
     pub text: String,

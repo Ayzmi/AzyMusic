@@ -580,6 +580,23 @@
   gap: 12px;
 }
 
+.np-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(251, 191, 36, 0.22);
+  background: rgba(251, 191, 36, 0.07);
+  color: #fbbf24;
+  font-size: 10.5px;
+  transition: background 0.15s;
+}
+
+.np-open:hover {
+  background: rgba(251, 191, 36, 0.13);
+}
+
 .np-body {
   flex: 1;
   display: grid;
@@ -618,6 +635,12 @@
 
 .np-artist span {
   color: var(--faint);
+}
+
+.np-preview-note {
+  color: #fbbf24;
+  font-size: 11px;
+  margin-top: 6px;
 }
 
 .np-progress {

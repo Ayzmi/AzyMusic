@@ -246,6 +246,12 @@ button:disabled {
   background: rgba(139, 92, 246, 0.1);
 }
 
+.source-badge.preview {
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.28);
+  background: rgba(251, 191, 36, 0.08);
+}
+
 .cover {
   flex: 0 0 auto;
   border-radius: 8px;
