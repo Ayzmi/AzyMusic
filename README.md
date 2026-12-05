@@ -69,7 +69,6 @@ src-tauri/        backend Rust
   src/library.rs  scan folder dan playlist
   src/audius.rs   API Audius
   src/lyrics.rs   API LRCLIB dan parser LRC
-scripts/          generator ikon
 ```
 
 ## Catatan

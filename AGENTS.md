@@ -67,6 +67,7 @@ Sumber track ada di `PlayableTrack.source`: `local`, `audius`, atau `preview`. P
 - Installer: `src-tauri/target/release/bundle/nsis/` dan `bundle/msi/`.
 - Versi harus sama di `package.json`, `src-tauri/Cargo.toml`, dan `src-tauri/tauri.conf.json`.
 - Folder `release/`, `dist/`, `node_modules/`, dan `src-tauri/target/` tidak di-commit.
+- Sumber ikon ada di `assets/app-icon.png`. Regenerate dengan `npm run tauri icon assets/app-icon.png`, lalu sisakan hanya ikon Windows yang dipakai (`32x32.png`, `128x128.png`, `128x128@2x.png`, `icon.ico`). Ikon Android/iOS/Store diabaikan lewat `.gitignore`.
 
 ## Batasan yang harus dijaga
 
