@@ -12,7 +12,7 @@ fn client() -> &'static reqwest::Client {
             .user_agent("AzyMusic/0.1.0 (desktop music player)")
             .timeout(Duration::from_secs(12))
             .build()
-            .expect("gagal membuat HTTP client")
+            .expect("failed to create HTTP client")
     })
 }
 
@@ -21,7 +21,7 @@ async fn get_json(url: &str) -> Result<Value, String> {
         .get(url)
         .send()
         .await
-        .map_err(|e| format!("Tidak dapat terhubung: {e}"))?;
+        .map_err(|e| format!("Could not connect: {e}"))?;
 
     let status = res.status();
     if !status.is_success() {
@@ -30,7 +30,7 @@ async fn get_json(url: &str) -> Result<Value, String> {
 
     res.json()
         .await
-        .map_err(|e| format!("Respons tidak valid: {e}"))
+        .map_err(|e| format!("Invalid response: {e}"))
 }
 
 fn text(value: &Value, key: &str) -> Option<String> {
@@ -78,11 +78,11 @@ async fn search_itunes(query: &str) -> Result<Vec<PreviewTrack>, String> {
 
             Some(PreviewTrack {
                 id: format!("itunes:{id}"),
-                title: text(item, "trackName").unwrap_or_else(|| "Tanpa Judul".into()),
+                title: text(item, "trackName").unwrap_or_else(|| "Untitled".into()),
                 artist: text(item, "artistName")
-                    .unwrap_or_else(|| "Artis Tidak Dikenal".into()),
+                    .unwrap_or_else(|| "Unknown Artist".into()),
                 album: text(item, "collectionName")
-                    .unwrap_or_else(|| "Album Tidak Dikenal".into()),
+                    .unwrap_or_else(|| "Unknown Album".into()),
                 duration: item
                     .get("trackTimeMillis")
                     .and_then(Value::as_f64)
@@ -127,11 +127,11 @@ async fn search_deezer(query: &str) -> Result<Vec<PreviewTrack>, String> {
 
             Some(PreviewTrack {
                 id: format!("deezer:{id}"),
-                title: text(item, "title").unwrap_or_else(|| "Tanpa Judul".into()),
+                title: text(item, "title").unwrap_or_else(|| "Untitled".into()),
                 artist: text_at(item, "/artist/name")
-                    .unwrap_or_else(|| "Artis Tidak Dikenal".into()),
+                    .unwrap_or_else(|| "Unknown Artist".into()),
                 album: text_at(item, "/album/title")
-                    .unwrap_or_else(|| "Album Tidak Dikenal".into()),
+                    .unwrap_or_else(|| "Unknown Album".into()),
                 duration: item.get("duration").and_then(Value::as_f64).unwrap_or(0.0),
                 artwork,
                 preview_url: preview.to_string(),
@@ -163,7 +163,7 @@ pub async fn preview_search(query: String) -> Result<Vec<PreviewTrack>, String> 
         return Ok(Vec::new());
     }
     if query.chars().count() > 160 {
-        return Err("Kata pencarian terlalu panjang.".into());
+        return Err("Search query is too long.".into());
     }
 
     let itunes = search_itunes(query).await;

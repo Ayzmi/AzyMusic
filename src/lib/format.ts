@@ -16,6 +16,14 @@ export function formatCount(value: number): string {
   return String(value);
 }
 
+export function pluralize(
+  count: number,
+  singular: string,
+  plural = `${singular}s`,
+): string {
+  return `${count} ${count === 1 ? singular : plural}`;
+}
+
 export function hueFromString(value: string): number {
   let hash = 0;
   for (let i = 0; i < value.length; i += 1) {
@@ -44,8 +52,7 @@ export function pickRandom<T>(items: T[], count: number): T[] {
 
 export function greeting(): string {
   const hour = new Date().getHours();
-  if (hour < 11) return "Selamat pagi";
-  if (hour < 15) return "Selamat siang";
-  if (hour < 19) return "Selamat sore";
-  return "Selamat malam";
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
 }

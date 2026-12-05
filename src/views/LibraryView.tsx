@@ -2,6 +2,7 @@ import { FolderPlus, Loader2, Play, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { TrackList } from "../components/TrackList";
 import { api } from "../lib/api";
+import { pluralize } from "../lib/format";
 import { useLibrary } from "../lib/library";
 import { usePlayer } from "../lib/player";
 
@@ -29,11 +30,11 @@ export function LibraryView() {
     result.sort((a, b) => {
       switch (sort) {
         case "title":
-          return a.title.localeCompare(b.title, "id");
+          return a.title.localeCompare(b.title, "en");
         case "artist":
-          return a.artist.localeCompare(b.artist, "id");
+          return a.artist.localeCompare(b.artist, "en");
         case "album":
-          return a.album.localeCompare(b.album, "id");
+          return a.album.localeCompare(b.album, "en");
         default:
           return b.addedAt - a.addedAt;
       }
@@ -56,10 +57,11 @@ export function LibraryView() {
     <div className="view">
       <header className="page-head">
         <div>
-          <span className="eyebrow">Koleksi kamu</span>
+          <span className="eyebrow">Your collection</span>
           <h1>Library</h1>
           <p className="page-sub">
-            {tracks.length} lagu · {albumCount} album
+            {pluralize(tracks.length, "track")} ·{" "}
+            {pluralize(albumCount, "album")}
           </p>
         </div>
         <button
@@ -73,7 +75,7 @@ export function LibraryView() {
           ) : (
             <FolderPlus size={17} />
           )}
-          {scanning ? "Memindai..." : "Tambah folder"}
+          {scanning ? "Scanning..." : "Add folder"}
         </button>
       </header>
 
@@ -83,14 +85,14 @@ export function LibraryView() {
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Filter lagu, artis, atau album..."
+            placeholder="Filter tracks, artists, or albums..."
           />
           {query && (
             <button
               type="button"
               className="clear-btn"
               onClick={() => setQuery("")}
-              title="Bersihkan"
+              title="Clear"
             >
               <X size={14} />
             </button>
@@ -99,14 +101,14 @@ export function LibraryView() {
 
         <div className="toolbar-right">
           <label className="sort-control">
-            <span>Urutkan</span>
+            <span>Sort</span>
             <select
               value={sort}
               onChange={(event) => setSort(event.target.value as SortKey)}
             >
-              <option value="recent">Terbaru</option>
-              <option value="title">Judul</option>
-              <option value="artist">Artis</option>
+              <option value="recent">Recent</option>
+              <option value="title">Title</option>
+              <option value="artist">Artist</option>
               <option value="album">Album</option>
             </select>
           </label>
@@ -116,7 +118,7 @@ export function LibraryView() {
             onClick={() => playTracks(playables)}
             disabled={playables.length === 0}
           >
-            <Play size={15} fill="currentColor" /> Putar semua
+            <Play size={15} fill="currentColor" /> Play all
           </button>
         </div>
       </div>
@@ -126,10 +128,10 @@ export function LibraryView() {
           <div className="empty-icon">
             <FolderPlus size={30} />
           </div>
-          <h2>Library masih kosong</h2>
+          <h2>Your library is empty</h2>
           <p>
-            Pilih folder berisi file MP3, FLAC, M4A, OGG, atau WAV. AzyMusic akan
-            membaca metadata dan album art secara otomatis.
+            Choose a folder with MP3, FLAC, M4A, OGG, or WAV files. AzyMusic will
+            read metadata and album art automatically.
           </p>
           <button
             type="button"
@@ -142,13 +144,13 @@ export function LibraryView() {
             ) : (
               <FolderPlus size={17} />
             )}
-            Pilih folder musik
+            Choose music folder
           </button>
         </div>
       ) : (
         <TrackList
           tracks={playables}
-          emptyMessage="Tidak ada lagu yang cocok dengan filter."
+          emptyMessage="No tracks match your filter."
         />
       )}
     </div>

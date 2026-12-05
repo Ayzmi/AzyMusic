@@ -8,7 +8,7 @@ src-tauri/gen
 *.log
 .DS_Store
 
-# Ikon tambahan dari `tauri icon` yang tidak dipakai build Windows
+# Extra icons from `tauri icon` that the Windows build does not use
 src-tauri/icons/android/
 src-tauri/icons/ios/
 src-tauri/icons/Square*Logo.png

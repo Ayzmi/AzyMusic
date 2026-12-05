@@ -7,8 +7,8 @@ CREATE TABLE IF NOT EXISTS tracks (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
     path         TEXT NOT NULL UNIQUE,
     title        TEXT NOT NULL,
-    artist       TEXT NOT NULL DEFAULT 'Artis Tidak Dikenal',
-    album        TEXT NOT NULL DEFAULT 'Album Tidak Dikenal',
+    artist       TEXT NOT NULL DEFAULT 'Unknown Artist',
+    album        TEXT NOT NULL DEFAULT 'Unknown Album',
     genre        TEXT,
     year         INTEGER,
     track_no     INTEGER,
@@ -39,6 +39,11 @@ pub fn init(path: &Path) -> rusqlite::Result<()> {
     let conn = open(path)?;
     conn.execute_batch("PRAGMA journal_mode = WAL;")?;
     conn.execute_batch(SCHEMA)?;
+    conn.execute_batch(
+        "UPDATE tracks SET artist = 'Unknown Artist' WHERE artist = 'Artis Tidak Dikenal';
+         UPDATE tracks SET album = 'Unknown Album' WHERE album = 'Album Tidak Dikenal';
+         UPDATE tracks SET title = 'Untitled' WHERE title = 'Tanpa Judul';",
+    )?;
     Ok(())
 }
 

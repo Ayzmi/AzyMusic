@@ -15,7 +15,7 @@ interface TrackListProps {
 export function TrackList({
   tracks,
   onRemove,
-  emptyMessage = "Belum ada lagu di sini.",
+  emptyMessage = "No tracks here yet.",
 }: TrackListProps) {
   const playTracks = usePlayer((s) => s.playTracks);
   const queue = usePlayer((s) => s.queue);
@@ -35,8 +35,8 @@ export function TrackList({
     <div className="track-table">
       <div className="track-head">
         <span>#</span>
-        <span>Judul</span>
-        <span className="col-artist">Artis</span>
+        <span>Title</span>
+        <span className="col-artist">Artist</span>
         <span className="col-album">Album</span>
         <span className="col-dur">
           <Clock3 size={14} />
@@ -70,7 +70,7 @@ export function TrackList({
               <button
                 type="button"
                 className="tr-play-btn"
-                title="Putar"
+                title="Play"
                 onClick={(event) => {
                   event.stopPropagation();
                   playTracks(tracks, index);
@@ -102,7 +102,7 @@ export function TrackList({
                 <button
                   type="button"
                   className="row-action"
-                  title="Tambahkan ke playlist"
+                  title="Add to playlist"
                   onClick={(event) => {
                     event.stopPropagation();
                     openPicker({
@@ -118,11 +118,11 @@ export function TrackList({
                 <button
                   type="button"
                   className="row-action"
-                  title={`Buka di ${track.store ?? "layanan resmi"}`}
+                  title={`Open in ${track.store ?? "the official service"}`}
                   onClick={(event) => {
                     event.stopPropagation();
                     openUrl(track.externalUrl!).catch(() => {
-                      toast("Tidak bisa membuka tautan di browser.", "error");
+                      toast("Could not open the link in your browser.", "error");
                     });
                   }}
                 >
@@ -133,7 +133,7 @@ export function TrackList({
                 <button
                   type="button"
                   className="row-action"
-                  title="Hapus dari playlist"
+                  title="Remove from playlist"
                   onClick={(event) => {
                     event.stopPropagation();
                     onRemove(index);

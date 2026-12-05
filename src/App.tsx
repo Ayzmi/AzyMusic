@@ -6,6 +6,7 @@ import { PlaylistPicker } from "./components/PlaylistPicker";
 import { QueuePanel } from "./components/QueuePanel";
 import { Sidebar } from "./components/Sidebar";
 import { Toasts } from "./components/Toasts";
+import { pluralize } from "./lib/format";
 import { useLibrary } from "./lib/library";
 import { usePlayer } from "./lib/player";
 import { useUi } from "./lib/ui";
@@ -41,7 +42,7 @@ export default function App() {
         unlisten = fn;
       })
       .catch(() => {
-        // Event opsional; abaikan bila gagal.
+        // Optional event; ignore failures.
       });
     return () => {
       unlisten?.();
@@ -89,6 +90,7 @@ export default function App() {
     scanning && scanProgress && scanProgress.total > 0
       ? Math.min(100, Math.round((scanProgress.scanned / scanProgress.total) * 100))
       : 0;
+  const added = scanProgress?.added ?? 0;
 
   return (
     <div className="app">
@@ -101,11 +103,11 @@ export default function App() {
               <span className="scan-pulse" />
               <span>
                 {scanProgress && scanProgress.total > 0
-                  ? `Memindai ${scanProgress.scanned} dari ${scanProgress.total} file...`
-                  : "Menyiapkan pemindaian..."}
+                  ? `Scanning ${scanProgress.scanned} of ${scanProgress.total} files...`
+                  : "Preparing scan..."}
               </span>
               <strong>
-                {scanProgress?.added ?? 0} lagu baru
+                {pluralize(added, "new track")}
                 {scanProgress && scanProgress.total > 0 ? ` · ${percent}%` : ""}
               </strong>
             </div>

@@ -12,7 +12,7 @@ fn client() -> &'static reqwest::Client {
             .user_agent("AzyMusic/0.1.0 (desktop music player)")
             .timeout(Duration::from_secs(15))
             .build()
-            .expect("gagal membuat HTTP client")
+            .expect("failed to create HTTP client")
     })
 }
 
@@ -24,7 +24,7 @@ async fn api_host() -> Result<String, String> {
     let cached = {
         let guard = host_cache()
             .lock()
-            .map_err(|_| "Cache server Audius rusak.".to_string())?;
+            .map_err(|_| "Audius host cache is unavailable.".to_string())?;
         guard.as_ref().and_then(|(at, hosts)| {
             if at.elapsed() < Duration::from_secs(600) && !hosts.is_empty() {
                 Some(hosts[0].clone())
@@ -42,16 +42,16 @@ async fn api_host() -> Result<String, String> {
         .get("https://api.audius.co")
         .send()
         .await
-        .map_err(|e| format!("Tidak dapat terhubung ke Audius: {e}"))?;
+        .map_err(|e| format!("Could not connect to Audius: {e}"))?;
 
     if !res.status().is_success() {
-        return Err(format!("Audius menolak koneksi (HTTP {})", res.status()));
+        return Err(format!("Audius rejected the connection (HTTP {})", res.status()));
     }
 
     let body: Value = res
         .json()
         .await
-        .map_err(|e| format!("Respons Audius tidak valid: {e}"))?;
+        .map_err(|e| format!("Invalid Audius response: {e}"))?;
 
     let hosts: Vec<String> = body
         .get("data")
@@ -64,13 +64,13 @@ async fn api_host() -> Result<String, String> {
         .unwrap_or_default();
 
     if hosts.is_empty() {
-        return Err("Audius tidak mengembalikan server yang tersedia.".into());
+        return Err("Audius returned no available hosts.".into());
     }
 
     let first = hosts[0].clone();
     let mut guard = host_cache()
         .lock()
-        .map_err(|_| "Cache server Audius rusak.".to_string())?;
+        .map_err(|_| "Audius host cache is unavailable.".to_string())?;
     *guard = Some((Instant::now(), hosts));
     Ok(first)
 }
@@ -80,12 +80,12 @@ fn parse_track(value: &Value, host: &str) -> Option<AudiusTrack> {
     let title = value
         .get("title")
         .and_then(Value::as_str)
-        .unwrap_or("Tanpa Judul")
+        .unwrap_or("Untitled")
         .to_string();
     let artist = value
         .pointer("/user/name")
         .and_then(Value::as_str)
-        .unwrap_or("Artis Tidak Dikenal")
+        .unwrap_or("Unknown Artist")
         .to_string();
     let artwork = value
         .pointer("/artwork/480x480")
@@ -128,7 +128,7 @@ async fn fetch_tracks(url: &str, host: &str) -> Result<Vec<AudiusTrack>, String>
         .get(url)
         .send()
         .await
-        .map_err(|e| format!("Gagal memuat Audius: {e}"))?;
+        .map_err(|e| format!("Failed to load Audius: {e}"))?;
 
     let status = res.status();
     if !status.is_success() {
@@ -138,7 +138,7 @@ async fn fetch_tracks(url: &str, host: &str) -> Result<Vec<AudiusTrack>, String>
     let body: Value = res
         .json()
         .await
-        .map_err(|e| format!("Respons Audius tidak valid: {e}"))?;
+        .map_err(|e| format!("Invalid Audius response: {e}"))?;
 
     let items = body
         .get("data")
@@ -166,7 +166,7 @@ pub async fn audius_search(query: String) -> Result<Vec<AudiusTrack>, String> {
         return Ok(Vec::new());
     }
     if query.len() > 160 {
-        return Err("Kata pencarian terlalu panjang.".into());
+        return Err("Search query is too long.".into());
     }
     let host = api_host().await?;
     let url = format!(

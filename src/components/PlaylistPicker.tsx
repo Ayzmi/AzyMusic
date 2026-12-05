@@ -54,14 +54,14 @@ export function PlaylistPicker() {
       >
         <div className="modal-head">
           <div>
-            <h3>Tambahkan ke playlist</h3>
+            <h3>Add to playlist</h3>
             <p className="modal-sub">{track.title}</p>
           </div>
           <button
             type="button"
             className="icon-btn"
             onClick={closePicker}
-            title="Tutup"
+            title="Close"
           >
             <X size={18} />
           </button>
@@ -84,7 +84,7 @@ export function PlaylistPicker() {
             </button>
           ))}
           {playlists.length === 0 && !creating && (
-            <p className="pick-empty">Belum ada playlist.</p>
+            <p className="pick-empty">No playlists yet.</p>
           )}
         </div>
 
@@ -94,11 +94,11 @@ export function PlaylistPicker() {
               autoFocus
               value={name}
               onChange={(event) => setName(event.target.value)}
-              placeholder="Nama playlist baru"
+              placeholder="New playlist name"
               maxLength={120}
             />
             <button type="submit" className="btn primary small" disabled={busy}>
-              {busy ? <Loader2 size={15} className="spin" /> : "Buat & tambah"}
+              {busy ? <Loader2 size={15} className="spin" /> : "Create & add"}
             </button>
           </form>
         ) : (
@@ -107,7 +107,7 @@ export function PlaylistPicker() {
             className="btn ghost wide"
             onClick={() => setCreating(true)}
           >
-            <Plus size={16} /> Playlist baru
+            <Plus size={16} /> New playlist
           </button>
         )}
       </div>

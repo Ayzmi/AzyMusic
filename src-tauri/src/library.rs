@@ -71,7 +71,7 @@ pub async fn scan_folder(
         scan_impl(&app, &db_path, &artwork_dir, Path::new(&folder))
     })
     .await
-    .map_err(|e| format!("Scan gagal: {e}"))?
+    .map_err(|e| format!("Scan failed: {e}"))?
 }
 
 struct ParsedTrack {
@@ -111,15 +111,15 @@ fn parse_file(path: &Path) -> Option<ParsedTrack> {
     let fallback_title = path
         .file_stem()
         .and_then(|s| s.to_str())
-        .unwrap_or("Tanpa Judul")
+        .unwrap_or("Untitled")
         .to_string();
 
     let Ok(tagged) = lofty::read_from_path(path) else {
-        // Tetap masukkan file yang tag-nya tidak terbaca agar bisa diputar.
+        // Keep files with unreadable tags so they can still be played.
         return Some(ParsedTrack {
             title: fallback_title,
-            artist: "Artis Tidak Dikenal".into(),
-            album: "Album Tidak Dikenal".into(),
+            artist: "Unknown Artist".into(),
+            album: "Unknown Album".into(),
             genre: None,
             year: None,
             track_no: None,
@@ -130,8 +130,8 @@ fn parse_file(path: &Path) -> Option<ParsedTrack> {
 
     let mut parsed = ParsedTrack {
         title: fallback_title,
-        artist: "Artis Tidak Dikenal".into(),
-        album: "Album Tidak Dikenal".into(),
+        artist: "Unknown Artist".into(),
+        album: "Unknown Album".into(),
         genre: None,
         year: None,
         track_no: None,
@@ -201,7 +201,7 @@ fn scan_impl(
     dir: &Path,
 ) -> Result<ScanResult, String> {
     if !dir.is_dir() {
-        return Err("Folder tidak ditemukan atau tidak bisa dibaca.".into());
+        return Err("Folder not found or unreadable.".into());
     }
 
     let mut files: Vec<PathBuf> = WalkDir::new(dir)
@@ -242,7 +242,7 @@ fn scan_impl(
                         now_ts()
                     ],
                 )
-                .map_err(|e| format!("Gagal menyimpan lagu: {e}"))?;
+                .map_err(|e| format!("Failed to save track: {e}"))?;
 
             if inserted > 0 {
                 let id = tx.last_insert_rowid();
@@ -298,10 +298,10 @@ pub fn list_playlists(state: State<'_, AppState>) -> Result<Vec<Playlist>, Strin
 pub fn create_playlist(state: State<'_, AppState>, name: String) -> Result<Playlist, String> {
     let name = name.trim().to_string();
     if name.is_empty() {
-        return Err("Nama playlist tidak boleh kosong.".into());
+        return Err("Playlist name cannot be empty.".into());
     }
     if name.len() > 120 {
-        return Err("Nama playlist terlalu panjang.".into());
+        return Err("Playlist name is too long.".into());
     }
     let conn = open_db(&state)?;
     let now = now_ts();
@@ -322,7 +322,7 @@ pub fn create_playlist(state: State<'_, AppState>, name: String) -> Result<Playl
 pub fn rename_playlist(state: State<'_, AppState>, id: i64, name: String) -> Result<(), String> {
     let name = name.trim().to_string();
     if name.is_empty() {
-        return Err("Nama playlist tidak boleh kosong.".into());
+        return Err("Playlist name cannot be empty.".into());
     }
     let conn = open_db(&state)?;
     conn.execute(
@@ -371,7 +371,7 @@ pub fn add_to_playlist(
         .optional()
         .map_err(to_err)?;
     if exists.is_none() {
-        return Err("Playlist tidak ditemukan.".into());
+        return Err("Playlist not found.".into());
     }
     let position: i64 = conn
         .query_row(

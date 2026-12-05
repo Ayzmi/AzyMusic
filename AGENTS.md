@@ -1,105 +1,105 @@
 # AGENTS.md
 
-Panduan untuk agen AI atau developer yang melanjutkan proyek ini. Baca dulu sebelum mengubah kode.
+Guide for AI agents or developers continuing this project. Read this before changing code.
 
-## Gambaran
+## Overview
 
-AzyMusic adalah pemutar musik desktop Windows tanpa iklan. Sumber pemutaran: file lokal pengguna, katalog Audius lewat API publik, dan lirik dari LRCLIB. Backend Rust memakai Tauri 2; UI memakai React 18, TypeScript, Vite, dan Zustand. Tidak ada backend server sendiri — API Audius dan LRCLIB dipanggil langsung dari Rust, sedangkan audio dan cover Audius dimuat oleh WebView.
+AzyMusic is an ad-free Windows desktop music player. Playback sources: the user's local files, the Audius catalog through its public API, and lyrics from LRCLIB. The backend uses Rust with Tauri 2; the UI uses React 18, TypeScript, Vite, and Zustand. There is no backend server of our own — the Audius and LRCLIB APIs are called directly from Rust, while Audius audio and cover art are loaded by the WebView.
 
-## Perintah
+## Commands
 
-Jalankan dari root proyek.
+Run from the project root.
 
-| Perintah | Fungsi |
+| Command | Purpose |
 | --- | --- |
-| `npm install` | pasang dependency frontend |
-| `npm run dev` | jalankan aplikasi (Vite + Tauri) |
-| `npm run dev:vite` | jalankan Vite saja di port 1420 |
-| `npm run build:vite` | typecheck TypeScript + build frontend ke `dist/` |
-| `npm run build` | build release + installer Tauri |
-| `cargo check` | cek backend (jalankan di `src-tauri/`) |
-| `cargo test --lib` | unit test parser lirik dan dedupe preview (4 test) |
+| `npm install` | install frontend dependencies |
+| `npm run dev` | run the app (Vite + Tauri) |
+| `npm run dev:vite` | run Vite only on port 1420 |
+| `npm run build:vite` | typecheck TypeScript + build the frontend to `dist/` |
+| `npm run build` | release build + Tauri installers |
+| `cargo check` | check the backend (run inside `src-tauri/`) |
+| `cargo test --lib` | unit tests for the lyrics parser and preview dedupe (4 tests) |
 
-Cargo sering tidak ada di PATH. Pakai `C:\Users\algi_\.cargo\bin\cargo.exe` atau tambahkan `%USERPROFILE%\.cargo\bin` ke PATH.
+Cargo is often not on PATH. Use `C:\Users\algi_\.cargo\bin\cargo.exe` or add `%USERPROFILE%\.cargo\bin` to PATH.
 
-## Struktur
+## Structure
 
 ### Backend (`src-tauri/src/`)
 
-- `lib.rs` — entrypoint, `AppState`, inisialisasi database, daftar command Tauri.
-- `db.rs` — skema SQLite: `tracks`, `playlists`, `playlist_tracks`. WAL dan foreign key aktif.
-- `library.rs` — scan folder (walkdir + lofty), ekstraksi cover ke folder artwork, CRUD playlist, event `scan-progress`.
-- `audius.rs` — host API Audius (cache 10 menit), trending, search, URL stream.
-- `lyrics.rs` — LRCLIB `get` lalu fallback `search`, parser LRC, unit test.
-- `previews.rs` — pencarian preview resmi 30 detik dari iTunes (country=ID) dan Deezer, dedupe berdasarkan judul + artis, unit test.
-- `models.rs` — struct serde untuk Track, Playlist, AudiusTrack, PreviewTrack, Lyrics.
+- `lib.rs` — entrypoint, `AppState`, database initialization, Tauri command list.
+- `db.rs` — SQLite schema: `tracks`, `playlists`, `playlist_tracks`. WAL and foreign keys enabled.
+- `library.rs` — folder scanning (walkdir + lofty), cover extraction to the artwork folder, playlist CRUD, `scan-progress` event.
+- `audius.rs` — Audius API host discovery (10-minute cache), trending, search, stream URLs.
+- `lyrics.rs` — LRCLIB `get` with `search` fallback, LRC parser, unit tests.
+- `previews.rs` — official 30-second preview search from iTunes (country=ID) and Deezer, deduped by title + artist, unit test.
+- `models.rs` — serde structs for Track, Playlist, AudiusTrack, PreviewTrack, and Lyrics.
 
-Semua command didaftarkan di `generate_handler!` pada `lib.rs`. Kalau menambah command, tambahkan juga wrapper di `src/lib/api.ts`.
+All commands are registered in `generate_handler!` in `lib.rs`. When adding a command, also add a wrapper in `src/lib/api.ts`.
 
 ### Frontend (`src/`)
 
-- `App.tsx` — shell, perpindahan view, listener `scan-progress`, keyboard shortcut.
+- `App.tsx` — shell, view switching, `scan-progress` listener, keyboard shortcuts.
 - `views/` — Home, Search, Library, Explore, Playlist.
-- `components/` — Sidebar, PlayerBar, NowPlaying (lirik), QueuePanel, PlaylistPicker, TrackList, Cover, dll.
-- `lib/api.ts` — wrapper `invoke` dan konversi track ke `PlayableTrack`.
-- `lib/player.ts` — singleton `HTMLAudioElement`, queue, shuffle, repeat, volume. Jangan membuat elemen Audio baru di komponen.
-- `lib/library.ts` — Zustand store library, playlist, scan.
-- `lib/ui.ts` — Zustand store view, overlay, toast.
-- `styles/` — CSS manual (`base`, `layout`, `views`), diimpor dari `styles.css`.
+- `components/` — Sidebar, PlayerBar, NowPlaying (lyrics), QueuePanel, PlaylistPicker, TrackList, Cover, etc.
+- `lib/api.ts` — `invoke` wrappers and track conversion to `PlayableTrack`.
+- `lib/player.ts` — singleton `HTMLAudioElement`, queue, shuffle, repeat, volume. Do not create new Audio elements in components.
+- `lib/library.ts` — Zustand store for library, playlists, and scanning.
+- `lib/ui.ts` — Zustand store for views, overlays, and toasts.
+- `styles/` — hand-written CSS (`base`, `layout`, `views`), imported from `styles.css`.
 
-Sumber track ada di `PlayableTrack.source`: `local`, `audius`, atau `preview`. Preview selalu 30 detik dan membawa `externalUrl` ke toko resmi. Tautan eksternal dibuka lewat `@tauri-apps/plugin-opener` (`openUrl`), bukan `window.open`.
+Track sources live in `PlayableTrack.source`: `local`, `audius`, or `preview`. Previews are always 30 seconds and carry an `externalUrl` to the official store. External links open through `@tauri-apps/plugin-opener` (`openUrl`), not `window.open`.
 
-## Konvensi
+## Conventions
 
-- Teks UI berbahasa Indonesia; nama variabel dan fungsi dalam bahasa Inggris.
-- Tidak memakai framework CSS. Pakai class yang sudah ada dan variabel warna di `styles/base.css`.
-- Ikon dari `lucide-react`.
-- Path file lokal diputar lewat `convertFileSrc` (Tauri asset protocol), bukan `file://`.
-- Cover lokal dan remote harus punya fallback; lihat `components/Cover.tsx`.
-- Jangan menambah dependency besar tanpa alasan yang jelas.
+- UI text is in English; variable and function names are in English too.
+- No CSS framework. Use existing classes and the color variables in `styles/base.css`.
+- Icons come from `lucide-react`.
+- Local file paths are played through `convertFileSrc` (Tauri asset protocol), not `file://`.
+- Local and remote cover art must have a fallback; see `components/Cover.tsx`.
+- Do not add large dependencies without a clear reason.
 
-## Data dan build
+## Data and build
 
-- Identifier aplikasi: `dev.azy.music`.
+- App identifier: `dev.azy.music`.
 - Database: `%APPDATA%\dev.azy.music\azymusic.db`.
-- Cover hasil scan: `%APPDATA%\dev.azy.music\artwork\`.
+- Scanned cover art: `%APPDATA%\dev.azy.music\artwork\`.
 - Portable exe: `src-tauri/target/release/azymusic.exe`.
-- Installer: `src-tauri/target/release/bundle/nsis/` dan `bundle/msi/`.
-- Versi harus sama di `package.json`, `src-tauri/Cargo.toml`, dan `src-tauri/tauri.conf.json`.
-- Folder `release/`, `dist/`, `node_modules/`, dan `src-tauri/target/` tidak di-commit.
-- Sumber ikon ada di `assets/app-icon.png`. Regenerate dengan `npm run tauri icon assets/app-icon.png`, lalu sisakan hanya ikon Windows yang dipakai (`32x32.png`, `128x128.png`, `128x128@2x.png`, `icon.ico`). Ikon Android/iOS/Store diabaikan lewat `.gitignore`.
+- Installers: `src-tauri/target/release/bundle/nsis/` and `bundle/msi/`.
+- The version must match in `package.json`, `src-tauri/Cargo.toml`, and `src-tauri/tauri.conf.json`.
+- The `release/`, `dist/`, `node_modules/`, and `src-tauri/target/` folders are not committed.
+- The icon source is `assets/app-icon.png`. Regenerate with `npm run tauri icon assets/app-icon.png`, then keep only the Windows icons used by the build (`32x32.png`, `128x128.png`, `128x128@2x.png`, `icon.ico`). Android/iOS/Store icons are ignored through `.gitignore`.
 
-## Batasan yang harus dijaga
+## Boundaries to preserve
 
-- Hanya boleh memutar file lokal pengguna, katalog Audius via API publik, preview resmi 30 detik dari iTunes/Deezer, dan lirik LRCLIB.
-- Jangan menambahkan ekstraksi audio dari Spotify, YouTube, atau layanan berbayar. Integrasi Spotify harus lewat SDK resmi dan akun pengguna.
-- Preview harus tetap diberi label jelas dan selalu menyertakan tautan ke lagu penuh di layanan resmi.
-- Jangan mengubah atau menghapus file musik pengguna. Aplikasi hanya membaca file dan menulis database serta cover cache.
+- Only play the user's local files, the Audius catalog through its public API, official 30-second previews from iTunes/Deezer, and lyrics from LRCLIB.
+- Do not add audio extraction from Spotify, YouTube, or paid services. Spotify integration must use the official SDK and the user's account.
+- Previews must stay clearly labeled and always include a link to the full song on an official service.
+- Do not modify or delete the user's music files. The app only reads files and writes to the database and cover cache.
 
-## Hal yang mudah bikin rusak
+## Easy things to break
 
-- `tauri.conf.json`: `assetProtocol.scope` harus `["**"]` agar file dari folder mana pun bisa diputar. CSP saat ini `null` karena cover Audius dimuat dari domain dinamis.
-- `capabilities/default.json` memuat `opener:default` agar tautan preview bisa dibuka di browser. Tanpa izin itu `openUrl` akan gagal.
-- `scan-progress` adalah satu-satunya event backend yang dipakai UI. Payload: `{ scanned, total, added }`.
-- Scan memakai `INSERT OR IGNORE` berdasarkan path unik; scan ulang tidak menggandakan lagu.
-- Player adalah singleton module-level. Semua event audio dipasang sekali di `lib/player.ts`.
-- `npm run build` menjalankan `build:vite` lebih dulu lewat `beforeBuildCommand`.
+- `tauri.conf.json`: `assetProtocol.scope` must be `["**"]` so files from any folder can play. CSP is currently `null` because Audius cover art is loaded from dynamic domains.
+- `capabilities/default.json` includes `opener:default` so preview links can open in the browser. Without that permission, `openUrl` will fail.
+- `scan-progress` is the only backend event used by the UI. Payload: `{ scanned, total, added }`.
+- Scanning uses `INSERT OR IGNORE` on a unique path; rescanning does not duplicate tracks.
+- The player is a module-level singleton. All audio events are attached once in `lib/player.ts`.
+- `npm run build` runs `build:vite` first through `beforeBuildCommand`.
 
-## Pengujian manual
+## Manual testing
 
-Setelah perubahan besar, minimal cek:
+After major changes, at minimum check:
 
-1. `npm run build:vite` dan `cargo check` lolos.
-2. Scan folder berisi file audio; metadata dan cover muncul.
-3. Putar file lokal, seek, volume, next/prev.
-4. Cari dan putar lagu Audius.
-5. Cari lagu Indonesia (mis. “Bertaut”), putar preview 30 detik, dan pastikan tombol tautan membuka browser.
-6. Buka NowPlaying; lirik muncul dan baris aktif mengikuti lagu.
-7. Buat playlist, tambah/hapus lagu, hapus playlist.
-8. `npm run build`, lalu jalankan exe portable tanpa install.
+1. `npm run build:vite` and `cargo check` pass.
+2. Scan a folder with audio files; metadata and cover art appear.
+3. Play a local file, seek, change volume, next/prev.
+4. Search for and play an Audius track.
+5. Search for an Indonesian song (e.g. “Bertaut”), play the 30-second preview, and make sure the link button opens the browser.
+6. Open NowPlaying; lyrics appear and the active line follows the song.
+7. Create a playlist, add/remove tracks, delete the playlist.
+8. `npm run build`, then run the portable exe without installing.
 
-## Catatan lingkungan
+## Environment notes
 
-- WebView2 Runtime wajib. Windows 10/11 modern biasanya sudah punya.
-- Jika Git atau GitHub API gagal dengan `Connection was reset`, koneksi kemungkinan lewat IPv6. Paksa IPv4 dengan `git -c http.curloptResolve=github.com:443:<ipv4> ...` atau `curl -4`.
-- `gh` CLI tidak terpasang di mesin pengembangan ini. Rilis dibuat lewat GitHub API memakai kredensial Git yang tersimpan.
+- WebView2 Runtime is required. Modern Windows 10/11 usually has it.
+- If Git or the GitHub API fails with `Connection was reset`, the connection is probably going over IPv6. Force IPv4 with `git -c http.curloptResolve=github.com:443:<ipv4> ...` or `curl -4`.
+- `gh` CLI is not installed on this development machine. Releases are created through the GitHub API using stored Git credentials.

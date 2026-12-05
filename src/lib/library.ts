@@ -1,6 +1,7 @@
 import { open } from "@tauri-apps/plugin-dialog";
 import { create } from "zustand";
 import { api } from "./api";
+import { pluralize } from "./format";
 import type { Playlist, Track } from "./types";
 import { useUi } from "./ui";
 
@@ -49,7 +50,7 @@ export const useLibrary = create<LibraryState>((set, get) => ({
       ]);
       set({ tracks, playlists, loaded: true });
     } catch (error) {
-      useUi.getState().toast(`Gagal memuat library: ${String(error)}`, "error");
+      useUi.getState().toast(`Failed to load library: ${String(error)}`, "error");
     } finally {
       set({ loading: false });
     }
@@ -60,7 +61,7 @@ export const useLibrary = create<LibraryState>((set, get) => ({
       const playlists = await api.listPlaylists();
       set({ playlists });
     } catch (error) {
-      useUi.getState().toast(`Gagal memuat playlist: ${String(error)}`, "error");
+      useUi.getState().toast(`Failed to load playlists: ${String(error)}`, "error");
     }
   },
 
@@ -72,7 +73,7 @@ export const useLibrary = create<LibraryState>((set, get) => ({
       const selected = await open({
         directory: true,
         multiple: false,
-        title: "Pilih folder musik",
+        title: "Choose music folder",
       });
       if (typeof selected !== "string") return;
       target = selected;
@@ -90,18 +91,21 @@ export const useLibrary = create<LibraryState>((set, get) => ({
       if (result.total === 0) {
         useUi
           .getState()
-          .toast("Tidak ada file audio yang ditemukan di folder itu.", "info");
+          .toast("No audio files found in that folder.", "info");
       } else if (result.added === 0) {
         useUi
           .getState()
-          .toast("Semua lagu di folder itu sudah ada di library.", "info");
+          .toast("All tracks in that folder are already in your library.", "info");
       } else {
         useUi
           .getState()
-          .toast(`${result.added} lagu baru ditambahkan ke library.`, "success");
+          .toast(
+            `${pluralize(result.added, "new track")} added to your library.`,
+            "success",
+          );
       }
     } catch (error) {
-      useUi.getState().toast(`Gagal memindai folder: ${String(error)}`, "error");
+      useUi.getState().toast(`Failed to scan folder: ${String(error)}`, "error");
     } finally {
       set({ scanning: false, scanProgress: null });
     }
@@ -113,10 +117,10 @@ export const useLibrary = create<LibraryState>((set, get) => ({
     try {
       const playlist = await api.createPlaylist(name);
       await get().refreshPlaylists();
-      useUi.getState().toast(`Playlist "${playlist.name}" dibuat.`, "success");
+      useUi.getState().toast(`Playlist "${playlist.name}" created.`, "success");
       return playlist;
     } catch (error) {
-      useUi.getState().toast(`Gagal membuat playlist: ${String(error)}`, "error");
+      useUi.getState().toast(`Failed to create playlist: ${String(error)}`, "error");
       return null;
     }
   },
@@ -126,9 +130,9 @@ export const useLibrary = create<LibraryState>((set, get) => ({
       await api.deletePlaylist(id);
       await get().refreshPlaylists();
       set({ dataVersion: get().dataVersion + 1 });
-      useUi.getState().toast("Playlist dihapus.", "success");
+      useUi.getState().toast("Playlist deleted.", "success");
     } catch (error) {
-      useUi.getState().toast(`Gagal menghapus playlist: ${String(error)}`, "error");
+      useUi.getState().toast(`Failed to delete playlist: ${String(error)}`, "error");
     }
   },
 
@@ -137,12 +141,12 @@ export const useLibrary = create<LibraryState>((set, get) => ({
       await api.addToPlaylist(playlistId, trackId);
       await get().refreshPlaylists();
       set({ dataVersion: get().dataVersion + 1 });
-      useUi.getState().toast("Lagu ditambahkan ke playlist.", "success");
+      useUi.getState().toast("Track added to playlist.", "success");
       return true;
     } catch (error) {
       useUi
         .getState()
-        .toast(`Gagal menambahkan lagu: ${String(error)}`, "error");
+        .toast(`Failed to add track: ${String(error)}`, "error");
       return false;
     }
   },
@@ -152,9 +156,9 @@ export const useLibrary = create<LibraryState>((set, get) => ({
       await api.removeFromPlaylist(playlistId, trackId);
       await get().refreshPlaylists();
       set({ dataVersion: get().dataVersion + 1 });
-      useUi.getState().toast("Lagu dihapus dari playlist.", "info");
+      useUi.getState().toast("Track removed from playlist.", "info");
     } catch (error) {
-      useUi.getState().toast(`Gagal menghapus lagu: ${String(error)}`, "error");
+      useUi.getState().toast(`Failed to remove track: ${String(error)}`, "error");
     }
   },
 }));

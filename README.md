@@ -1,40 +1,40 @@
 # AzyMusic
 
-Pemutar musik desktop untuk Windows 10/11 64-bit. Tanpa iklan dan tanpa akun.
+Ad-free desktop music player for Windows 10/11 64-bit. No account required.
 
-Backend Rust (Tauri 2), UI React + TypeScript.
+Rust backend (Tauri 2), React + TypeScript UI.
 
 ![AzyMusic](docs/screenshot.png)
 
 ## Download
 
-Ambil versi terbaru di halaman [Releases](../../releases).
+Get the latest version from the [Releases](../../releases) page.
 
-| File | Keterangan |
+| File | Description |
 | --- | --- |
-| `AzyMusic_0.1.0_portable.zip` | Portable. Ekstrak, lalu jalankan `AzyMusic.exe`. Tanpa install. |
-| `AzyMusic_0.1.0_x64-setup.exe` | Installer NSIS. Membuat shortcut dan entri uninstall. |
-| `AzyMusic_0.1.0_x64_en-US.msi` | Installer MSI. |
+| `AzyMusic_0.1.0_portable.zip` | Portable. Extract and run `AzyMusic.exe`. No install. |
+| `AzyMusic_0.1.0_x64-setup.exe` | NSIS installer. Creates a shortcut and an uninstall entry. |
+| `AzyMusic_0.1.0_x64_en-US.msi` | MSI installer. |
 
-Butuh Microsoft Edge WebView2 Runtime. Windows 10/11 yang sudah diperbarui biasanya sudah memilikinya.
+Requires Microsoft Edge WebView2 Runtime. Up-to-date Windows 10/11 usually includes it.
 
-## Fitur
+## Features
 
-- Scan folder musik: MP3, FLAC, M4A, AAC, OGG, Opus, WAV, WMA.
-- Metadata dan cover dibaca langsung dari tag file.
-- Streaming lagu penuh dari Audius.
-- Preview resmi 30 detik dari iTunes dan Deezer, lengkap dengan tautan ke Spotify, YouTube Music, dan Apple Music.
-- Lirik sinkron dari LRCLIB, mengikuti posisi lagu.
-- Playlist, antrean, shuffle, repeat, dan pencarian.
-- Database lokal di `%APPDATA%\dev.azy.music`. Tidak ada telemetri.
+- Scan music folders: MP3, FLAC, M4A, AAC, OGG, Opus, WAV, WMA.
+- Metadata and cover art are read directly from file tags.
+- Full-length streaming from Audius.
+- Official 30-second previews from iTunes and Deezer, with links to Spotify, YouTube Music, and Apple Music.
+- Synced lyrics from LRCLIB that follow playback.
+- Playlists, queue, shuffle, repeat, and search.
+- Local database in `%APPDATA%\dev.azy.music`. No telemetry.
 
-## Build sendiri
+## Build
 
-Prasyarat:
+Requirements:
 
 - Node.js 22+
 - Rust stable
-- Visual Studio Build Tools 2022 dengan workload C++
+- Visual Studio Build Tools 2022 with the C++ workload
 - WebView2 Runtime
 
 ```bash
@@ -42,39 +42,40 @@ npm install
 npm run dev
 ```
 
-Build release:
+Release build:
 
 ```bash
 npm run build
 ```
 
-Hasilnya:
+Output:
 
-- `src-tauri/target/release/azymusic.exe` — bisa langsung dijalankan
-- `src-tauri/target/release/bundle/nsis/` — installer `.exe`
-- `src-tauri/target/release/bundle/msi/` — installer `.msi`
+- `src-tauri/target/release/azymusic.exe` — run directly
+- `src-tauri/target/release/bundle/nsis/` — `.exe` installer
+- `src-tauri/target/release/bundle/msi/` — `.msi` installer
 
-Build pertama bisa 10–20 menit karena mengompilasi seluruh dependency Rust.
+The first build can take 10–20 minutes because it compiles all Rust dependencies.
 
-## Struktur
+## Project structure
 
 ```
-src/              UI React
-  components/     komponen layout dan player
-  views/          halaman aplikasi
+src/              React UI
+  components/     layout and player components
+  views/          app pages
   lib/            API wrapper, state, player
   styles/         CSS
-src-tauri/        backend Rust
-  src/db.rs       skema SQLite
-  src/library.rs  scan folder dan playlist
-  src/audius.rs   API Audius
-  src/lyrics.rs   API LRCLIB dan parser LRC
+src-tauri/        Rust backend
+  src/db.rs       SQLite schema
+  src/library.rs  folder scanning and playlists
+  src/audius.rs   Audius API
+  src/lyrics.rs   LRCLIB API and LRC parser
+  src/previews.rs iTunes and Deezer preview search
 ```
 
-## Catatan
+## Notes
 
-AzyMusic tidak mengambil audio dari Spotify, YouTube, atau layanan berlangganan. Yang diputar hanya file milik pengguna, katalog Audius melalui API publik, preview resmi 30 detik dari iTunes/Deezer, dan lirik dari LRCLIB. Lagu penuh dari katalog berbayar dibuka melalui aplikasi resmi masing-masing.
+AzyMusic does not extract audio from Spotify, YouTube, or subscription services. Playback is limited to the user's own files, the Audius catalog through its public API, official 30-second previews from iTunes/Deezer, and lyrics from LRCLIB. Full songs from paid catalogs open in their official apps.
 
-## Lisensi
+## License
 
 MIT

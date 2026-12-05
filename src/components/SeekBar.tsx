@@ -21,7 +21,7 @@ export function SeekBar({ value, max, onSeek, className = "" }: SeekBarProps) {
       value={Math.min(value, safeMax)}
       onChange={(event) => onSeek(Number(event.target.value))}
       style={{ "--pct": `${percent}%` } as CSSProperties}
-      aria-label="Posisi lagu"
+      aria-label="Track position"
     />
   );
 }

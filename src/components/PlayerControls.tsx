@@ -27,18 +27,18 @@ export function PlayerControls({ large = false }: { large?: boolean }) {
         type="button"
         className={`icon-btn ${shuffle ? "active" : ""}`}
         onClick={toggleShuffle}
-        title={shuffle ? "Acak aktif" : "Acak"}
+        title={shuffle ? "Shuffle on" : "Shuffle"}
       >
         <Shuffle />
       </button>
-      <button type="button" className="icon-btn" onClick={prev} title="Sebelumnya">
+      <button type="button" className="icon-btn" onClick={prev} title="Previous">
         <SkipBack fill="currentColor" />
       </button>
       <button
         type="button"
         className="play-btn"
         onClick={togglePlay}
-        title={isPlaying ? "Jeda" : "Putar"}
+        title={isPlaying ? "Pause" : "Play"}
       >
         {loading ? (
           <Loader2 className="spin" />
@@ -48,7 +48,7 @@ export function PlayerControls({ large = false }: { large?: boolean }) {
           <Play fill="currentColor" />
         )}
       </button>
-      <button type="button" className="icon-btn" onClick={() => next()} title="Berikutnya">
+      <button type="button" className="icon-btn" onClick={() => next()} title="Next">
         <SkipForward fill="currentColor" />
       </button>
       <button
@@ -57,10 +57,10 @@ export function PlayerControls({ large = false }: { large?: boolean }) {
         onClick={cycleRepeat}
         title={
           repeat === "one"
-            ? "Ulangi satu lagu"
+            ? "Repeat one"
             : repeat === "all"
-              ? "Ulangi semua"
-              : "Ulangi"
+              ? "Repeat all"
+              : "Repeat"
         }
       >
         {repeat === "one" ? <Repeat1 /> : <Repeat />}

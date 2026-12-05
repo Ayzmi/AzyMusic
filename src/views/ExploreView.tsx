@@ -2,7 +2,7 @@ import { Play, RefreshCw, ShieldCheck } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { MediaCard } from "../components/MediaCard";
 import { api } from "../lib/api";
-import { formatCount } from "../lib/format";
+import { formatCount, pluralize } from "../lib/format";
 import { usePlayer } from "../lib/player";
 import type { AudiusTrack } from "../lib/types";
 
@@ -42,10 +42,10 @@ export function ExploreView() {
     <div className="view">
       <header className="page-head">
         <div>
-          <span className="eyebrow">Streaming legal & gratis</span>
-          <h1>Jelajahi</h1>
+          <span className="eyebrow">Legal & free streaming</span>
+          <h1>Explore</h1>
           <p className="page-sub">
-            Lagu trending dari Audius, diputar langsung tanpa iklan.
+            Trending tracks from Audius, streamed directly without ads.
           </p>
         </div>
         <div className="head-actions">
@@ -54,7 +54,7 @@ export function ExploreView() {
             className="btn ghost small"
             onClick={() => setReload((value) => value + 1)}
           >
-            <RefreshCw size={15} /> Segarkan
+            <RefreshCw size={15} /> Refresh
           </button>
           <button
             type="button"
@@ -62,7 +62,7 @@ export function ExploreView() {
             onClick={() => playTracks(playables)}
             disabled={playables.length === 0}
           >
-            <Play size={15} fill="currentColor" /> Putar semua
+            <Play size={15} fill="currentColor" /> Play all
           </button>
         </div>
       </header>
@@ -72,11 +72,11 @@ export function ExploreView() {
           <ShieldCheck size={24} />
         </span>
         <div>
-          <h3>Kenapa Audius?</h3>
+          <h3>Why Audius?</h3>
           <p>
-            Audius adalah platform musik terbuka dengan API publik. AzyMusic
-            memutar katalognya secara resmi lewat API tersebut — tidak ada
-            pengambilan audio dari Spotify atau YouTube.
+            Audius is an open music platform with a public API. AzyMusic streams
+            its catalog through that API — no audio is extracted from Spotify or
+            YouTube.
           </p>
         </div>
       </div>
@@ -89,7 +89,7 @@ export function ExploreView() {
             className="btn ghost small"
             onClick={() => setReload((value) => value + 1)}
           >
-            <RefreshCw size={14} /> Coba lagi
+            <RefreshCw size={14} /> Try again
           </button>
         </div>
       ) : tracks === null ? (
@@ -100,14 +100,14 @@ export function ExploreView() {
         </div>
       ) : tracks.length === 0 ? (
         <div className="notice">
-          <p>Belum ada lagu trending yang bisa ditampilkan.</p>
+          <p>No trending tracks to show right now.</p>
         </div>
       ) : (
         <section className="section">
           <div className="section-head">
             <div>
-              <h2>Trending minggu ini</h2>
-              <p>{tracks.length} lagu dari komunitas Audius</p>
+              <h2>Trending this week</h2>
+              <p>{pluralize(tracks.length, "track")} from the Audius community</p>
             </div>
           </div>
           <div className="card-grid">
@@ -116,7 +116,7 @@ export function ExploreView() {
                 key={track.id}
                 artwork={track.artwork}
                 title={track.title}
-                subtitle={`${track.artist} · ${formatCount(track.playCount)} putaran`}
+                subtitle={`${track.artist} · ${formatCount(track.playCount)} plays`}
                 seed={track.title}
                 onPlay={() => playTracks(playables, index)}
               />

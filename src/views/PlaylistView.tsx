@@ -2,7 +2,7 @@ import { ListMusic, Loader2, Play, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { TrackList } from "../components/TrackList";
 import { api } from "../lib/api";
-import { coverGradient, formatTime } from "../lib/format";
+import { coverGradient, formatTime, pluralize } from "../lib/format";
 import { useLibrary } from "../lib/library";
 import { usePlayer } from "../lib/player";
 import type { Track } from "../lib/types";
@@ -37,7 +37,7 @@ export function PlaylistView({ id, title }: PlaylistViewProps) {
       .catch((error) => {
         if (alive) {
           setTracks([]);
-          toast(`Gagal memuat playlist: ${String(error)}`, "error");
+          toast(`Failed to load playlist: ${String(error)}`, "error");
         }
       })
       .finally(() => {
@@ -84,7 +84,7 @@ export function PlaylistView({ id, title }: PlaylistViewProps) {
           <span className="eyebrow">Playlist</span>
           <h1>{title}</h1>
           <p>
-            {tracks.length} lagu
+            {pluralize(tracks.length, "track")}
             {totalDuration > 0 && ` · ${formatTime(totalDuration)}`}
           </p>
           <div className="playlist-actions">
@@ -94,14 +94,14 @@ export function PlaylistView({ id, title }: PlaylistViewProps) {
               onClick={() => playTracks(playables)}
               disabled={playables.length === 0}
             >
-              <Play size={16} fill="currentColor" /> Putar semua
+              <Play size={16} fill="currentColor" /> Play all
             </button>
             <button
               type="button"
               className="btn ghost"
               onClick={() => setConfirming(true)}
             >
-              <Trash2 size={16} /> Hapus playlist
+              <Trash2 size={16} /> Delete playlist
             </button>
           </div>
         </div>
@@ -118,17 +118,17 @@ export function PlaylistView({ id, title }: PlaylistViewProps) {
           <div className="empty-icon">
             <ListMusic size={30} />
           </div>
-          <h2>Playlist ini masih kosong</h2>
+          <h2>This playlist is empty</h2>
           <p>
-            Buka library atau hasil pencarian, lalu klik tombol + pada lagu
-            untuk menambahkannya ke playlist ini.
+            Open your library or search results, then click the + button on a
+            track to add it to this playlist.
           </p>
           <button
             type="button"
             className="btn primary"
             onClick={() => setView({ name: "library" })}
           >
-            Buka library
+            Open library
           </button>
         </div>
       ) : (
@@ -145,17 +145,17 @@ export function PlaylistView({ id, title }: PlaylistViewProps) {
           >
             <div className="modal-head">
               <div>
-                <h3>Hapus playlist?</h3>
+                <h3>Delete playlist?</h3>
                 <p className="modal-sub">
-                  Playlist "{title}" akan dihapus. File lagu tetap aman di
-                  library kamu.
+                  Playlist "{title}" will be deleted. Your music files stay safe
+                  in your library.
                 </p>
               </div>
               <button
                 type="button"
                 className="icon-btn"
                 onClick={() => setConfirming(false)}
-                title="Tutup"
+                title="Close"
               >
                 <X size={18} />
               </button>
@@ -166,7 +166,7 @@ export function PlaylistView({ id, title }: PlaylistViewProps) {
                 className="btn ghost"
                 onClick={() => setConfirming(false)}
               >
-                Batal
+                Cancel
               </button>
               <button
                 type="button"
@@ -175,7 +175,7 @@ export function PlaylistView({ id, title }: PlaylistViewProps) {
                 disabled={deleting}
               >
                 {deleting ? <Loader2 size={16} className="spin" /> : <Trash2 size={16} />}
-                Hapus
+                Delete
               </button>
             </div>
           </div>

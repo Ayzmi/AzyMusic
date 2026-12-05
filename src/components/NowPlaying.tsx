@@ -111,10 +111,10 @@ export function NowPlaying() {
       <div className="np-inner">
         <header className="np-head">
           <div className="np-head-left">
-            <span className="eyebrow">Sekarang diputar</span>
+            <span className="eyebrow">Now playing</span>
             <span className={`source-badge ${current.source}`}>
               {current.source === "local"
-                ? "Lokal"
+                ? "Local"
                 : current.source === "audius"
                   ? "Audius"
                   : "Preview"}
@@ -125,12 +125,12 @@ export function NowPlaying() {
                 className="np-open"
                 onClick={() => {
                   openUrl(current.externalUrl!).catch(() => {
-                    toast("Tidak bisa membuka tautan di browser.", "error");
+                    toast("Could not open the link in your browser.", "error");
                   });
                 }}
               >
                 <ExternalLink size={13} />
-                Buka lagu penuh
+                Open full song
               </button>
             )}
           </div>
@@ -138,7 +138,7 @@ export function NowPlaying() {
             type="button"
             className="icon-btn"
             onClick={() => setOpen(false)}
-            title="Tutup"
+            title="Close"
           >
             <ChevronDown />
           </button>
@@ -158,7 +158,7 @@ export function NowPlaying() {
             </p>
             {current.source === "preview" && (
               <p className="np-preview-note">
-                Preview 30 detik dari {current.store ?? "layanan resmi"}.
+                30-second preview from {current.store ?? "the official service"}.
               </p>
             )}
 
@@ -173,7 +173,7 @@ export function NowPlaying() {
 
           <section className="np-lyrics">
             <div className="np-lyrics-head">
-              <h2>Lirik</h2>
+              <h2>Lyrics</h2>
               {loading && <Loader2 className="spin" size={18} />}
             </div>
 
@@ -189,8 +189,8 @@ export function NowPlaying() {
               ) : !lyrics || lyrics.lines.length === 0 ? (
                 <div className="lyrics-empty">
                   <Music2 size={34} />
-                  <p>Tidak ada lirik untuk lagu ini.</p>
-                  <span>Lirik sinkron disediakan oleh LRCLIB.</span>
+                  <p>No lyrics available for this song.</p>
+                  <span>Synced lyrics provided by LRCLIB.</span>
                 </div>
               ) : lyrics.synced ? (
                 lyrics.lines.map((line, i) => (
@@ -210,7 +210,7 @@ export function NowPlaying() {
             </div>
 
             {lyrics && lyrics.synced && (
-              <div className="lyrics-credit">Lirik dari LRCLIB</div>
+              <div className="lyrics-credit">Lyrics from LRCLIB</div>
             )}
           </section>
         </div>

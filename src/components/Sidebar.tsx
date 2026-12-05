@@ -2,15 +2,16 @@ import { Compass, Home, LibraryBig, ListMusic, Plus, Search } from "lucide-react
 import { useState } from "react";
 import type { FormEvent } from "react";
 import type { LucideIcon } from "lucide-react";
+import { pluralize } from "../lib/format";
 import { useLibrary } from "../lib/library";
 import type { View } from "../lib/ui";
 import { useUi } from "../lib/ui";
 import { Logo } from "./Logo";
 
 const NAV_ITEMS: { view: View; label: string; icon: LucideIcon }[] = [
-  { view: { name: "home" }, label: "Beranda", icon: Home },
-  { view: { name: "search" }, label: "Cari", icon: Search },
-  { view: { name: "explore" }, label: "Jelajahi", icon: Compass },
+  { view: { name: "home" }, label: "Home", icon: Home },
+  { view: { name: "search" }, label: "Search", icon: Search },
+  { view: { name: "explore" }, label: "Explore", icon: Compass },
   { view: { name: "library" }, label: "Library", icon: LibraryBig },
 ];
 
@@ -76,7 +77,7 @@ export function Sidebar() {
             type="button"
             className="mini-btn"
             onClick={() => setCreating((value) => !value)}
-            title="Playlist baru"
+            title="New playlist"
           >
             <Plus size={16} />
           </button>
@@ -88,10 +89,10 @@ export function Sidebar() {
               autoFocus
               value={name}
               onChange={(event) => setName(event.target.value)}
-              placeholder="Nama playlist"
+              placeholder="Playlist name"
               maxLength={120}
             />
-            <button type="submit" className="mini-btn confirm" title="Simpan">
+            <button type="submit" className="mini-btn confirm" title="Save">
               <Plus size={16} />
             </button>
           </form>
@@ -121,7 +122,7 @@ export function Sidebar() {
             </button>
           ))}
           {playlists.length === 0 && (
-            <p className="side-empty">Belum ada playlist. Buat satu dengan tombol +.</p>
+            <p className="side-empty">No playlists yet. Create one with the + button.</p>
           )}
         </div>
       </div>
@@ -129,7 +130,9 @@ export function Sidebar() {
       <div className="side-foot">
         <span className={`status-dot ${scanning ? "busy" : ""}`} />
         <span>
-          {scanning ? "Memindai folder..." : `${trackCount} lagu di library`}
+          {scanning
+            ? "Scanning folders..."
+            : `${pluralize(trackCount, "track")} in library`}
         </span>
       </div>
     </aside>

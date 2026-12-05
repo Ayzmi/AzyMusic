@@ -1,5 +1,5 @@
 import { Trash2, X } from "lucide-react";
-import { formatTime } from "../lib/format";
+import { formatTime, pluralize } from "../lib/format";
 import { usePlayer } from "../lib/player";
 import { useUi } from "../lib/ui";
 import { Cover } from "./Cover";
@@ -19,15 +19,15 @@ export function QueuePanel() {
     <aside className="queue-panel">
       <div className="queue-head">
         <div>
-          <h2>Antrean</h2>
-          <span>{queue.length} lagu</span>
+          <h2>Queue</h2>
+          <span>{pluralize(queue.length, "track")}</span>
         </div>
         <div className="queue-head-actions">
           <button
             type="button"
             className="icon-btn"
             onClick={clearQueue}
-            title="Kosongkan antrean"
+            title="Clear queue"
           >
             <Trash2 size={17} />
           </button>
@@ -35,7 +35,7 @@ export function QueuePanel() {
             type="button"
             className="icon-btn"
             onClick={() => setOpen(false)}
-            title="Tutup"
+            title="Close"
           >
             <X size={18} />
           </button>
@@ -44,7 +44,7 @@ export function QueuePanel() {
 
       <div className="queue-list">
         {queue.length === 0 && (
-          <p className="queue-empty">Antrean kosong. Putar lagu dari library atau Audius.</p>
+          <p className="queue-empty">Queue is empty. Play a track from your library or Audius.</p>
         )}
         {queue.map((track, i) => (
           <button

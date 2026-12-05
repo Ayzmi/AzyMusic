@@ -3,6 +3,7 @@ import { Compass, ExternalLink, Loader2, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { TrackList } from "../components/TrackList";
 import { api } from "../lib/api";
+import { pluralize } from "../lib/format";
 import { useLibrary } from "../lib/library";
 import { useUi } from "../lib/ui";
 import type { AudiusTrack, PreviewTrack } from "../lib/types";
@@ -109,7 +110,7 @@ export function SearchView() {
 
   const openExternal = (url: string) => {
     openUrl(url).catch(() => {
-      toast("Tidak bisa membuka tautan di browser.", "error");
+      toast("Could not open the link in your browser.", "error");
     });
   };
 
@@ -117,10 +118,10 @@ export function SearchView() {
     <div className="view">
       <header className="page-head">
         <div>
-          <span className="eyebrow">Temukan suara baru</span>
-          <h1>Cari</h1>
+          <span className="eyebrow">Discover new sounds</span>
+          <h1>Search</h1>
           <p className="page-sub">
-            Cari di library lokal, Audius, dan preview resmi.
+            Search your local library, Audius, and official previews.
           </p>
         </div>
       </header>
@@ -131,7 +132,7 @@ export function SearchView() {
           autoFocus
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Cari lagu, artis, atau album..."
+          placeholder="Search songs, artists, or albums..."
         />
         {busy && <Loader2 size={18} className="spin" />}
         {query && !busy && (
@@ -139,7 +140,7 @@ export function SearchView() {
             type="button"
             className="clear-btn"
             onClick={() => setQuery("")}
-            title="Bersihkan"
+            title="Clear"
           >
             <X size={16} />
           </button>
@@ -151,13 +152,13 @@ export function SearchView() {
           <section className="section">
             <div className="section-head">
               <div>
-                <h2>Terakhir ditambahkan</h2>
-                <p>Langsung putar dari library kamu</p>
+                <h2>Recently added</h2>
+                <p>Play directly from your library</p>
               </div>
             </div>
             <TrackList
               tracks={recentPlayables}
-              emptyMessage="Library masih kosong. Tambahkan folder musik dulu."
+              emptyMessage="Your library is empty. Add a music folder first."
             />
           </section>
 
@@ -166,10 +167,10 @@ export function SearchView() {
               <Compass size={26} />
             </span>
             <div>
-              <h3>Mau lagu yang belum kamu punya?</h3>
+              <h3>Looking for a song you don't own?</h3>
               <p>
-                Jelajahi trending Audius — streaming lagu penuh yang legal dan
-                gratis, langsung dari aplikasi.
+                Explore Audius trending — full-length legal streaming, right in
+                the app.
               </p>
             </div>
             <button
@@ -177,7 +178,7 @@ export function SearchView() {
               className="btn primary small"
               onClick={() => setView({ name: "explore" })}
             >
-              Jelajahi
+              Explore
             </button>
           </section>
         </>
@@ -186,13 +187,13 @@ export function SearchView() {
           <section className="section">
             <div className="section-head">
               <div>
-                <h2>Di library kamu</h2>
-                <p>{localResults.length} hasil lokal</p>
+                <h2>In your library</h2>
+                <p>{pluralize(localResults.length, "local result")}</p>
               </div>
             </div>
             <TrackList
               tracks={localPlayables}
-              emptyMessage="Tidak ada lagu lokal yang cocok."
+              emptyMessage="No matching local tracks."
             />
           </section>
 
@@ -200,7 +201,11 @@ export function SearchView() {
             <div className="section-head">
               <div>
                 <h2>Audius</h2>
-                <p>{loading ? "Mencari..." : `${audius.length} hasil streaming`}</p>
+                <p>
+                  {loading
+                    ? "Searching..."
+                    : pluralize(audius.length, "streaming result")}
+                </p>
               </div>
             </div>
 
@@ -217,7 +222,7 @@ export function SearchView() {
             ) : (
               <TrackList
                 tracks={audiusPlayables}
-                emptyMessage="Tidak ada hasil Audius untuk kata kunci itu."
+                emptyMessage="No Audius results for that search."
               />
             )}
           </section>
@@ -225,11 +230,11 @@ export function SearchView() {
           <section className="section">
             <div className="section-head">
               <div>
-                <h2>Preview 30 detik</h2>
+                <h2>30-second previews</h2>
                 <p>
                   {previewLoading
-                    ? "Mencari di iTunes dan Deezer..."
-                    : `${previews.length} hasil dari iTunes dan Deezer`}
+                    ? "Searching iTunes and Deezer..."
+                    : `${pluralize(previews.length, "result")} from iTunes and Deezer`}
                 </p>
               </div>
             </div>
@@ -247,25 +252,25 @@ export function SearchView() {
             ) : (
               <TrackList
                 tracks={previewPlayables}
-                emptyMessage="Tidak ada preview untuk kata kunci itu."
+                emptyMessage="No previews for that search."
               />
             )}
 
             {previews.length > 0 && (
               <p className="preview-note">
-                Preview resmi 30 detik. Klik ikon tautan di setiap lagu untuk
-                membuka versi penuh di layanan resmi.
+                Official 30-second previews. Click the link icon on any track to
+                open the full version on the official service.
               </p>
             )}
           </section>
 
           <section className="platform-search">
             <div className="platform-copy">
-              <span className="eyebrow">Lagu penuh</span>
-              <h3>Buka “{q}” di layanan resmi</h3>
+              <span className="eyebrow">Full songs</span>
+              <h3>Open “{q}” on official services</h3>
               <p>
-                Preview di atas hanya 30 detik. Lagu penuh bisa diputar lewat
-                aplikasi resmi masing-masing.
+                The previews above are only 30 seconds. Full songs can be played
+                in each official app.
               </p>
             </div>
             <div className="platform-links">

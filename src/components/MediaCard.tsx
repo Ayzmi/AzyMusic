@@ -24,7 +24,7 @@ export function MediaCard({
           type="button"
           className="card-play"
           onClick={onPlay}
-          title="Putar"
+          title="Play"
         >
           <Play size={20} fill="currentColor" />
         </button>

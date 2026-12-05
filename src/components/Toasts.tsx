@@ -25,7 +25,7 @@ export function Toasts() {
             type="button"
             className="toast-close"
             onClick={() => dismiss(toast.id)}
-            title="Tutup"
+            title="Close"
           >
             <X size={14} />
           </button>

@@ -14,7 +14,7 @@ pub struct AppState {
 }
 
 pub fn open_db(state: &AppState) -> Result<rusqlite::Connection, String> {
-    db::open(&state.db_path).map_err(|e| format!("Gagal membuka database: {e}"))
+    db::open(&state.db_path).map_err(|e| format!("Failed to open database: {e}"))
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -50,5 +50,5 @@ pub fn run() {
             lyrics::fetch_lyrics,
         ])
         .run(tauri::generate_context!())
-        .expect("error saat menjalankan AzyMusic");
+        .expect("failed to start AzyMusic");
 }

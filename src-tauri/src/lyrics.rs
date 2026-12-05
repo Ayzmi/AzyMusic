@@ -8,10 +8,10 @@ static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
 fn client() -> &'static reqwest::Client {
     CLIENT.get_or_init(|| {
         reqwest::Client::builder()
-            .user_agent("AzyMusic/0.1.0 (https://github.com/azy/azymusic)")
+            .user_agent("AzyMusic/0.1.0 (https://github.com/Ayzmi/AzyMusic)")
             .timeout(Duration::from_secs(12))
             .build()
-            .expect("gagal membuat HTTP client")
+            .expect("failed to create HTTP client")
     })
 }
 
@@ -25,7 +25,7 @@ async fn get_json(url: &str) -> Result<Option<Value>, String> {
         .header("Accept", "application/json")
         .send()
         .await
-        .map_err(|e| format!("Gagal menghubungi LRCLIB: {e}"))?;
+        .map_err(|e| format!("Could not reach LRCLIB: {e}"))?;
 
     let status = res.status();
     if status == reqwest::StatusCode::NOT_FOUND {
@@ -38,7 +38,7 @@ async fn get_json(url: &str) -> Result<Option<Value>, String> {
     let body = res
         .json::<Value>()
         .await
-        .map_err(|e| format!("Respons lirik tidak valid: {e}"))?;
+        .map_err(|e| format!("Invalid lyrics response: {e}"))?;
     Ok(Some(body))
 }
 
@@ -143,7 +143,10 @@ pub async fn fetch_lyrics(
         enc(&artist_name),
         enc(&track_name)
     );
-    if !album_name.trim().is_empty() && album_name != "Album Tidak Dikenal" {
+    if !album_name.trim().is_empty()
+        && album_name != "Unknown Album"
+        && album_name != "Album Tidak Dikenal"
+    {
         get_url.push_str(&format!("&album_name={}", enc(album_name.trim())));
     }
     if duration > 0.0 {
@@ -189,10 +192,10 @@ mod tests {
 
     #[test]
     fn parses_lrc_with_multiple_timestamps() {
-        let lines = parse_lrc("[00:10.00]Halo\n[00:12.5][01:00.0]Dunia\n[ar:Artis]\n");
+        let lines = parse_lrc("[00:10.00]Hello\n[00:12.5][01:00.0]World\n[ar:Artist]\n");
         assert_eq!(lines.len(), 3);
         assert!((lines[0].time - 10.0).abs() < 0.001);
-        assert_eq!(lines[0].text, "Halo");
+        assert_eq!(lines[0].text, "Hello");
         assert!((lines[1].time - 12.5).abs() < 0.001);
         assert!((lines[2].time - 60.0).abs() < 0.001);
     }
@@ -200,20 +203,20 @@ mod tests {
     #[test]
     fn falls_back_to_plain_lyrics() {
         let value = json!({
-            "plainLyrics": "Baris satu\nBaris dua",
+            "plainLyrics": "First line\nSecond line",
             "syncedLyrics": null
         });
         let lyrics = lyrics_from_value(&value).expect("lyrics");
         assert!(!lyrics.synced);
         assert_eq!(lyrics.lines.len(), 2);
-        assert_eq!(lyrics.lines[0].text, "Baris satu");
+        assert_eq!(lyrics.lines[0].text, "First line");
     }
 
     #[test]
     fn prefers_synced_lyrics() {
         let value = json!({
-            "plainLyrics": "Halo",
-            "syncedLyrics": "[00:01.00]Halo"
+            "plainLyrics": "Hello",
+            "syncedLyrics": "[00:01.00]Hello"
         });
         let lyrics = lyrics_from_value(&value).expect("lyrics");
         assert!(lyrics.synced);

@@ -12,7 +12,7 @@ import type { ReactNode } from "react";
 import { MediaCard } from "../components/MediaCard";
 import { TrackList } from "../components/TrackList";
 import { api } from "../lib/api";
-import { greeting, pickRandom } from "../lib/format";
+import { greeting, pickRandom, pluralize } from "../lib/format";
 import { useLibrary } from "../lib/library";
 import { usePlayer } from "../lib/player";
 import type { AudiusTrack, Track } from "../lib/types";
@@ -103,16 +103,16 @@ export function HomeView() {
       <section className="hero">
         <div className="hero-text">
           <span className="pill">
-            <Sparkles size={14} /> Tanpa iklan · Ringan · Rust
+            <Sparkles size={14} /> Ad-free · Lightweight · Rust
           </span>
           <h1>
             {greeting()}.
             <br />
-            <em>Musikmu, sesukamu.</em>
+            <em>Your music, your way.</em>
           </h1>
           <p>
-            Library lokal, streaming legal dari Audius, dan lirik sinkron — satu
-            aplikasi desktop yang cepat dan tanpa gangguan.
+            Local library, legal streaming from Audius, and synced lyrics — one
+            fast, distraction-free desktop app.
           </p>
           <div className="hero-actions">
             <button
@@ -126,14 +126,14 @@ export function HomeView() {
               ) : (
                 <FolderPlus size={17} />
               )}
-              {scanning ? "Memindai..." : "Tambah folder musik"}
+              {scanning ? "Scanning..." : "Add music folder"}
             </button>
             <button
               type="button"
               className="btn ghost"
               onClick={() => setView({ name: "explore" })}
             >
-              <Compass size={17} /> Jelajahi Audius
+              <Compass size={17} /> Explore Audius
             </button>
           </div>
         </div>
@@ -151,23 +151,23 @@ export function HomeView() {
         <section className="onboarding">
           <div className="onboard-head">
             <Zap size={20} />
-            <h2>Mulai dalam 3 langkah</h2>
+            <h2>Get started in 3 steps</h2>
           </div>
           <div className="onboard-grid">
             <div className="onboard-step">
               <span className="step-num">1</span>
-              <h3>Pilih folder</h3>
-              <p>Klik "Tambah folder musik" dan pilih folder berisi MP3, FLAC, M4A, atau OGG.</p>
+              <h3>Choose a folder</h3>
+              <p>Click "Add music folder" and pick a folder with MP3, FLAC, M4A, or OGG files.</p>
             </div>
             <div className="onboard-step">
               <span className="step-num">2</span>
-              <h3>Scan otomatis</h3>
-              <p>Rust membaca metadata, album art, dan durasi langsung dari file kamu.</p>
+              <h3>Automatic scan</h3>
+              <p>Rust reads metadata, album art, and duration directly from your files.</p>
             </div>
             <div className="onboard-step">
               <span className="step-num">3</span>
-              <h3>Putar & lirik</h3>
-              <p>Buat playlist, nyalakan lirik sinkron, dan nikmati tanpa iklan.</p>
+              <h3>Play & lyrics</h3>
+              <p>Create playlists, follow synced lyrics, and listen without ads.</p>
             </div>
           </div>
         </section>
@@ -175,13 +175,13 @@ export function HomeView() {
         <>
           <Section
             title="Quick picks"
-            subtitle="Campuran acak dari library kamu"
+            subtitle="A random mix from your library"
           >
             <TrackList tracks={quickPicks} />
           </Section>
 
           {recent.length > 0 && (
-            <Section title="Baru ditambahkan" subtitle="Terakhir masuk ke library">
+            <Section title="Recently added" subtitle="Latest additions to your library">
               <div className="card-grid">
                 {recent.map((track, i) => {
                   const playable = api.toLocalPlayable(track);
@@ -201,14 +201,14 @@ export function HomeView() {
           )}
 
           {albums.length > 0 && (
-            <Section title="Album di library" subtitle="Dari koleksi lokal kamu">
+            <Section title="Albums in your library" subtitle="From your local collection">
               <div className="card-grid">
                 {albums.map((album) => (
                   <MediaCard
                     key={album.key}
                     artwork={album.artwork}
                     title={album.title}
-                    subtitle={`${album.artist} · ${album.tracks.length} lagu`}
+                    subtitle={`${album.artist} · ${pluralize(album.tracks.length, "track")}`}
                     seed={album.title}
                     onPlay={() => playAlbum(album)}
                   />
@@ -220,15 +220,15 @@ export function HomeView() {
       )}
 
       <Section
-        title="Trending di Audius"
-        subtitle="Streaming lagu penuh, legal, dan gratis"
+        title="Trending on Audius"
+        subtitle="Full-length, legal, and free streaming"
         action={
           <button
             type="button"
             className="text-btn"
             onClick={() => setReload((value) => value + 1)}
           >
-            <RefreshCw size={14} /> Segarkan
+            <RefreshCw size={14} /> Refresh
           </button>
         }
       >
@@ -246,7 +246,7 @@ export function HomeView() {
               className="btn ghost small"
               onClick={() => setReload((value) => value + 1)}
             >
-              <RefreshCw size={14} /> Coba lagi
+              <RefreshCw size={14} /> Try again
             </button>
           </div>
         ) : (
@@ -265,14 +265,15 @@ export function HomeView() {
         )}
       </Section>
 
-      <Section title="Putar semua" subtitle="Library lokal kamu">
+      <Section title="Play all" subtitle="Your local library">
         <button
           type="button"
           className="btn primary"
           onClick={() => playTracks(localTracks)}
           disabled={localTracks.length === 0}
         >
-          <Play size={17} fill="currentColor" /> Putar {tracks.length} lagu
+          <Play size={17} fill="currentColor" /> Play{" "}
+          {pluralize(tracks.length, "track")}
         </button>
       </Section>
     </div>

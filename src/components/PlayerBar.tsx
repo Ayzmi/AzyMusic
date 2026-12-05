@@ -43,7 +43,7 @@ export function PlayerBar() {
             type="button"
             className="pb-cover"
             onClick={() => setNowPlayingOpen(true)}
-            title="Buka sekarang diputar"
+            title="Open Now Playing"
           >
             <Cover src={current.artwork} alt={current.title} size={52} />
           </button>
@@ -66,9 +66,9 @@ export function PlayerBar() {
             </>
           ) : (
             <>
-              <div className="pb-title muted">Belum ada lagu</div>
+              <div className="pb-title muted">Nothing playing</div>
               <div className="pb-artist">
-                Tambahkan folder atau putar dari Audius
+                Add a folder or play from Audius
               </div>
             </>
           )}
@@ -76,7 +76,7 @@ export function PlayerBar() {
         {current && (
           <span className={`source-badge ${current.source}`}>
             {current.source === "local"
-              ? "Lokal"
+              ? "Local"
               : current.source === "audius"
                 ? "Audius"
                 : "Preview"}
@@ -108,7 +108,7 @@ export function PlayerBar() {
           type="button"
           className={`icon-btn ${queueOpen ? "active" : ""}`}
           onClick={() => setQueueOpen(!queueOpen)}
-          title="Antrean"
+          title="Queue"
         >
           <ListMusic size={18} />
         </button>
@@ -116,7 +116,7 @@ export function PlayerBar() {
           type="button"
           className={`icon-btn ${nowPlayingOpen ? "active" : ""}`}
           onClick={() => setNowPlayingOpen(!nowPlayingOpen)}
-          title="Sekarang diputar & lirik"
+          title="Now playing & lyrics"
         >
           <Mic2 size={18} />
         </button>
@@ -124,7 +124,7 @@ export function PlayerBar() {
           type="button"
           className="icon-btn"
           onClick={toggleMute}
-          title={muted ? "Nyalakan suara" : "Bisukan"}
+          title={muted ? "Unmute" : "Mute"}
         >
           {muted || volume === 0 ? (
             <VolumeX size={18} />

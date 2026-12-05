@@ -70,7 +70,7 @@ export const usePlayer = create<PlayerState>((set, get) => {
         set({
           isPlaying: false,
           loading: false,
-          error: "Lagu tidak bisa diputar. Periksa koneksi internet.",
+          error: "Could not play this track. Check your internet connection.",
         });
       });
     }
@@ -127,7 +127,7 @@ export const usePlayer = create<PlayerState>((set, get) => {
         set({
           isPlaying: false,
           loading: false,
-          error: "Lagu tidak bisa diputar. Periksa koneksi internet.",
+          error: "Could not play this track. Check your internet connection.",
         });
       });
     },
@@ -276,6 +276,6 @@ el.addEventListener("error", () => {
   usePlayer.setState({
     isPlaying: false,
     loading: false,
-    error: "Lagu tidak bisa diputar. Coba lagu lain atau periksa koneksi.",
+    error: "Could not play this track. Try another one or check your connection.",
   });
 });
