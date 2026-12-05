@@ -1,0 +1,98 @@
+# AGENTS.md
+
+Panduan untuk agen AI atau developer yang melanjutkan proyek ini. Baca dulu sebelum mengubah kode.
+
+## Gambaran
+
+AzyMusic adalah pemutar musik desktop Windows tanpa iklan. Sumber pemutaran: file lokal pengguna, katalog Audius lewat API publik, dan lirik dari LRCLIB. Backend Rust memakai Tauri 2; UI memakai React 18, TypeScript, Vite, dan Zustand. Tidak ada backend server sendiri — API Audius dan LRCLIB dipanggil langsung dari Rust, sedangkan audio dan cover Audius dimuat oleh WebView.
+
+## Perintah
+
+Jalankan dari root proyek.
+
+| Perintah | Fungsi |
+| --- | --- |
+| `npm install` | pasang dependency frontend |
+| `npm run dev` | jalankan aplikasi (Vite + Tauri) |
+| `npm run dev:vite` | jalankan Vite saja di port 1420 |
+| `npm run build:vite` | typecheck TypeScript + build frontend ke `dist/` |
+| `npm run build` | build release + installer Tauri |
+| `cargo check` | cek backend (jalankan di `src-tauri/`) |
+| `cargo test --lib` | unit test parser lirik (3 test) |
+
+Cargo sering tidak ada di PATH. Pakai `C:\Users\algi_\.cargo\bin\cargo.exe` atau tambahkan `%USERPROFILE%\.cargo\bin` ke PATH.
+
+## Struktur
+
+### Backend (`src-tauri/src/`)
+
+- `lib.rs` — entrypoint, `AppState`, inisialisasi database, daftar command Tauri.
+- `db.rs` — skema SQLite: `tracks`, `playlists`, `playlist_tracks`. WAL dan foreign key aktif.
+- `library.rs` — scan folder (walkdir + lofty), ekstraksi cover ke folder artwork, CRUD playlist, event `scan-progress`.
+- `audius.rs` — host API Audius (cache 10 menit), trending, search, URL stream.
+- `lyrics.rs` — LRCLIB `get` lalu fallback `search`, parser LRC, unit test.
+- `models.rs` — struct serde untuk Track, Playlist, AudiusTrack, Lyrics.
+
+Semua command didaftarkan di `generate_handler!` pada `lib.rs`. Kalau menambah command, tambahkan juga wrapper di `src/lib/api.ts`.
+
+### Frontend (`src/`)
+
+- `App.tsx` — shell, perpindahan view, listener `scan-progress`, keyboard shortcut.
+- `views/` — Home, Search, Library, Explore, Playlist.
+- `components/` — Sidebar, PlayerBar, NowPlaying (lirik), QueuePanel, PlaylistPicker, TrackList, Cover, dll.
+- `lib/api.ts` — wrapper `invoke` dan konversi track ke `PlayableTrack`.
+- `lib/player.ts` — singleton `HTMLAudioElement`, queue, shuffle, repeat, volume. Jangan membuat elemen Audio baru di komponen.
+- `lib/library.ts` — Zustand store library, playlist, scan.
+- `lib/ui.ts` — Zustand store view, overlay, toast.
+- `styles/` — CSS manual (`base`, `layout`, `views`), diimpor dari `styles.css`.
+
+## Konvensi
+
+- Teks UI berbahasa Indonesia; nama variabel dan fungsi dalam bahasa Inggris.
+- Tidak memakai framework CSS. Pakai class yang sudah ada dan variabel warna di `styles/base.css`.
+- Ikon dari `lucide-react`.
+- Path file lokal diputar lewat `convertFileSrc` (Tauri asset protocol), bukan `file://`.
+- Cover lokal dan remote harus punya fallback; lihat `components/Cover.tsx`.
+- Jangan menambah dependency besar tanpa alasan yang jelas.
+
+## Data dan build
+
+- Identifier aplikasi: `dev.azy.music`.
+- Database: `%APPDATA%\dev.azy.music\azymusic.db`.
+- Cover hasil scan: `%APPDATA%\dev.azy.music\artwork\`.
+- Portable exe: `src-tauri/target/release/azymusic.exe`.
+- Installer: `src-tauri/target/release/bundle/nsis/` dan `bundle/msi/`.
+- Versi harus sama di `package.json`, `src-tauri/Cargo.toml`, dan `src-tauri/tauri.conf.json`.
+- Folder `release/`, `dist/`, `node_modules/`, dan `src-tauri/target/` tidak di-commit.
+
+## Batasan yang harus dijaga
+
+- Hanya boleh memutar file lokal pengguna, katalog Audius via API publik, dan lirik LRCLIB.
+- Jangan menambahkan ekstraksi audio dari Spotify, YouTube, atau layanan berbayar. Integrasi Spotify harus lewat SDK resmi dan akun pengguna.
+- Jangan mengubah atau menghapus file musik pengguna. Aplikasi hanya membaca file dan menulis database serta cover cache.
+
+## Hal yang mudah bikin rusak
+
+- `tauri.conf.json`: `assetProtocol.scope` harus `["**"]` agar file dari folder mana pun bisa diputar. CSP saat ini `null` karena cover Audius dimuat dari domain dinamis.
+- `scan-progress` adalah satu-satunya event backend yang dipakai UI. Payload: `{ scanned, total, added }`.
+- Scan memakai `INSERT OR IGNORE` berdasarkan path unik; scan ulang tidak menggandakan lagu.
+- Player adalah singleton module-level. Semua event audio dipasang sekali di `lib/player.ts`.
+- `npm run build` menjalankan `build:vite` lebih dulu lewat `beforeBuildCommand`.
+
+## Pengujian manual
+
+Setelah perubahan besar, minimal cek:
+
+1. `npm run build:vite` dan `cargo check` lolos.
+2. Scan folder berisi file audio; metadata dan cover muncul.
+3. Putar file lokal, seek, volume, next/prev.
+4. Cari dan putar lagu Audius.
+5. Buka NowPlaying; lirik muncul dan baris aktif mengikuti lagu.
+6. Buat playlist, tambah/hapus lagu, hapus playlist.
+7. `npm run build`, lalu jalankan exe portable tanpa install.
+
+## Catatan lingkungan
+
+- WebView2 Runtime wajib. Windows 10/11 modern biasanya sudah punya.
+- Jika Git atau GitHub API gagal dengan `Connection was reset`, koneksi kemungkinan lewat IPv6. Paksa IPv4 dengan `git -c http.curloptResolve=github.com:443:<ipv4> ...` atau `curl -4`.
+- `gh` CLI tidak terpasang di mesin pengembangan ini. Rilis dibuat lewat GitHub API memakai kredensial Git yang tersimpan.
