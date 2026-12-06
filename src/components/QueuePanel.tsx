@@ -44,7 +44,9 @@ export function QueuePanel() {
 
       <div className="queue-list">
         {queue.length === 0 && (
-          <p className="queue-empty">Queue is empty. Play a track from your library or Audius.</p>
+          <p className="queue-empty">
+            Queue is empty. Play a track from your library, Audius, or YouTube.
+          </p>
         )}
         {queue.map((track, i) => (
           <button

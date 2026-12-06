@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "AzyMusic - fast, ad-free desktop music player built with Rust + Tauri",
+  "description": "AzyMusic - fast desktop music player built with Rust + Tauri",
   "scripts": {
     "dev": "tauri dev",
     "dev:vite": "vite",

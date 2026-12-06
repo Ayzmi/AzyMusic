@@ -50,6 +50,15 @@ export interface PreviewTrack {
   genre: string | null;
 }
 
+export interface YouTubeTrack {
+  id: string;
+  title: string;
+  artist: string;
+  artwork: string | null;
+  duration: number;
+  externalUrl: string;
+}
+
 export interface LyricLine {
   time: number;
   text: string;
@@ -61,7 +70,7 @@ export interface Lyrics {
   plain: string | null;
 }
 
-export type SourceKind = "local" | "audius" | "preview";
+export type SourceKind = "local" | "audius" | "preview" | "youtube";
 
 export interface PlayableTrack {
   key: string;
@@ -75,4 +84,6 @@ export interface PlayableTrack {
   streamUrl: string;
   externalUrl?: string;
   store?: string;
+  lyricsTitle?: string;
+  lyricsArtist?: string;
 }

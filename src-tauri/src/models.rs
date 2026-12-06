@@ -64,6 +64,17 @@ pub struct PreviewTrack {
 
 #[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
+pub struct YouTubeTrack {
+    pub id: String,
+    pub title: String,
+    pub artist: String,
+    pub artwork: Option<String>,
+    pub duration: f64,
+    pub external_url: String,
+}
+
+#[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
 pub struct LyricLine {
     pub time: f64,
     pub text: String,

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { PlayableTrack } from "./types";
+import { youtube } from "./youtube";
 
 export type RepeatMode = "off" | "all" | "one";
 
@@ -55,6 +56,22 @@ export const usePlayer = create<PlayerState>((set, get) => {
     const track = queue[index];
     if (!track) return;
 
+    if (track.source === "youtube") {
+      const el = player();
+      el.pause();
+      el.removeAttribute("src");
+      el.load();
+      set({
+        currentTime: 0,
+        duration: track.duration || 0,
+        loading: autoplay,
+        error: null,
+      });
+      youtube.load(track.streamUrl, autoplay);
+      return;
+    }
+
+    youtube.stop();
     const el = player();
     el.src = track.streamUrl;
     el.load();
@@ -114,6 +131,19 @@ export const usePlayer = create<PlayerState>((set, get) => {
     togglePlay: () => {
       const { isPlaying, queue, index } = get();
       if (queue.length === 0 || index < 0) return;
+      const track = queue[index];
+
+      if (track.source === "youtube") {
+        if (isPlaying) {
+          youtube.pause();
+          set({ isPlaying: false });
+        } else {
+          youtube.play();
+          set({ isPlaying: true, loading: true });
+        }
+        return;
+      }
+
       const el = player();
 
       if (isPlaying) {
@@ -137,6 +167,11 @@ export const usePlayer = create<PlayerState>((set, get) => {
       if (queue.length === 0) return;
 
       if (auto && repeat === "one") {
+        const track = queue[index];
+        if (track?.source === "youtube") {
+          loadCurrent(true);
+          return;
+        }
         const el = player();
         el.currentTime = 0;
         void el.play();
@@ -162,14 +197,23 @@ export const usePlayer = create<PlayerState>((set, get) => {
     },
 
     prev: () => {
-      const { queue, index } = get();
+      const { queue, index, currentTime } = get();
       if (queue.length === 0) return;
-      const el = player();
+      const track = queue[index];
 
-      if (el.currentTime > 3) {
-        el.currentTime = 0;
-        set({ currentTime: 0 });
-        return;
+      if (track?.source === "youtube") {
+        if (currentTime > 3) {
+          youtube.seek(0);
+          set({ currentTime: 0 });
+          return;
+        }
+      } else {
+        const el = player();
+        if (el.currentTime > 3) {
+          el.currentTime = 0;
+          set({ currentTime: 0 });
+          return;
+        }
       }
 
       const prevIndex = (index - 1 + queue.length) % queue.length;
@@ -178,9 +222,17 @@ export const usePlayer = create<PlayerState>((set, get) => {
     },
 
     seek: (time) => {
-      const { duration } = get();
+      const { duration, queue, index } = get();
       if (!Number.isFinite(time)) return;
       const target = Math.min(Math.max(time, 0), duration || 0);
+      const track = queue[index];
+
+      if (track?.source === "youtube") {
+        youtube.seek(target);
+        set({ currentTime: target });
+        return;
+      }
+
       player().currentTime = target;
       set({ currentTime: target });
     },
@@ -190,14 +242,18 @@ export const usePlayer = create<PlayerState>((set, get) => {
       const el = player();
       el.volume = value;
       el.muted = false;
+      youtube.setVolume(value);
+      youtube.setMuted(false);
       window.localStorage.setItem(VOLUME_KEY, String(value));
       set({ volume: value, muted: false });
     },
 
     toggleMute: () => {
+      const muted = !get().muted;
       const el = player();
-      el.muted = !get().muted;
-      set({ muted: el.muted });
+      el.muted = muted;
+      youtube.setMuted(muted);
+      set({ muted });
     },
 
     toggleShuffle: () => set((state) => ({ shuffle: !state.shuffle })),
@@ -220,6 +276,7 @@ export const usePlayer = create<PlayerState>((set, get) => {
     },
 
     clearQueue: () => {
+      youtube.stop();
       const el = player();
       el.pause();
       el.removeAttribute("src");

@@ -7,7 +7,19 @@ import type {
   PreviewTrack,
   ScanResult,
   Track,
+  YouTubeTrack,
 } from "./types";
+
+function cleanYouTubeTitle(title: string): string {
+  return title
+    .replace(
+      /\s*[([【]\s*(official\s*)?(music\s*)?(video|audio|lyrics?|visualizer|performance|live)[^)\]】]*[)\]】]/gi,
+      "",
+    )
+    .replace(/\s*-\s*(official\s*)?(music\s*)?(video|audio|lyrics?)\s*$/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
 export const api = {
   getTracks: () => invoke<Track[]>("get_tracks"),
@@ -30,6 +42,11 @@ export const api = {
 
   previewSearch: (query: string) =>
     invoke<PreviewTrack[]>("preview_search", { query }),
+
+  youtubeSearch: (query: string, apiKey: string) =>
+    invoke<YouTubeTrack[]>("youtube_search", { query, apiKey }),
+  youtubeVideo: (videoId: string) =>
+    invoke<YouTubeTrack>("youtube_video", { videoId }),
 
   fetchLyrics: (
     trackName: string,
@@ -85,6 +102,25 @@ export const api = {
       streamUrl: track.previewUrl,
       externalUrl: track.storeUrl,
       store: track.store,
+    };
+  },
+
+  toYouTubePlayable(track: YouTubeTrack): PlayableTrack {
+    const artist = track.artist.replace(/\s*-\s*Topic$/i, "");
+    return {
+      key: `youtube:${track.id}`,
+      source: "youtube",
+      id: track.id,
+      title: track.title,
+      artist,
+      album: "YouTube",
+      duration: track.duration,
+      artwork: track.artwork,
+      streamUrl: track.id,
+      externalUrl: track.externalUrl,
+      store: "YouTube",
+      lyricsTitle: cleanYouTubeTitle(track.title),
+      lyricsArtist: artist,
     };
   },
 };

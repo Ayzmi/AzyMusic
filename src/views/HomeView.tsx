@@ -5,6 +5,7 @@ import {
   Play,
   RefreshCw,
   Sparkles,
+  Youtube,
   Zap,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -103,7 +104,7 @@ export function HomeView() {
       <section className="hero">
         <div className="hero-text">
           <span className="pill">
-            <Sparkles size={14} /> Ad-free · Lightweight · Rust
+            <Sparkles size={14} /> Local-first · Lightweight · Rust
           </span>
           <h1>
             {greeting()}.
@@ -111,8 +112,8 @@ export function HomeView() {
             <em>Your music, your way.</em>
           </h1>
           <p>
-            Local library, legal streaming from Audius, and synced lyrics — one
-            fast, distraction-free desktop app.
+            Local library, legal streaming from Audius, full songs from YouTube,
+            and synced lyrics — one fast, distraction-free desktop app.
           </p>
           <div className="hero-actions">
             <button
@@ -127,6 +128,13 @@ export function HomeView() {
                 <FolderPlus size={17} />
               )}
               {scanning ? "Scanning..." : "Add music folder"}
+            </button>
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={() => setView({ name: "youtube" })}
+            >
+              <Youtube size={17} /> Search YouTube
             </button>
             <button
               type="button"
@@ -167,7 +175,7 @@ export function HomeView() {
             <div className="onboard-step">
               <span className="step-num">3</span>
               <h3>Play & lyrics</h3>
-              <p>Create playlists, follow synced lyrics, and listen without ads.</p>
+              <p>Create playlists, follow synced lyrics, and choose your source.</p>
             </div>
           </div>
         </section>

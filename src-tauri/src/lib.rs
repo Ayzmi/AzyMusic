@@ -4,6 +4,7 @@ mod library;
 mod lyrics;
 mod models;
 mod previews;
+mod youtube;
 
 use std::path::PathBuf;
 use tauri::Manager;
@@ -47,6 +48,8 @@ pub fn run() {
             audius::audius_trending,
             audius::audius_search,
             previews::preview_search,
+            youtube::youtube_search,
+            youtube::youtube_video,
             lyrics::fetch_lyrics,
         ])
         .run(tauri::generate_context!())

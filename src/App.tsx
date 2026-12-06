@@ -6,6 +6,7 @@ import { PlaylistPicker } from "./components/PlaylistPicker";
 import { QueuePanel } from "./components/QueuePanel";
 import { Sidebar } from "./components/Sidebar";
 import { Toasts } from "./components/Toasts";
+import { YouTubeDock } from "./components/YouTubeDock";
 import { pluralize } from "./lib/format";
 import { useLibrary } from "./lib/library";
 import { usePlayer } from "./lib/player";
@@ -15,6 +16,7 @@ import { HomeView } from "./views/HomeView";
 import { LibraryView } from "./views/LibraryView";
 import { PlaylistView } from "./views/PlaylistView";
 import { SearchView } from "./views/SearchView";
+import { YouTubeView } from "./views/YouTubeView";
 
 interface ScanPayload {
   scanned: number;
@@ -119,6 +121,7 @@ export default function App() {
 
         {view.name === "home" && <HomeView />}
         {view.name === "search" && <SearchView />}
+        {view.name === "youtube" && <YouTubeView initialQuery={view.query} />}
         {view.name === "library" && <LibraryView />}
         {view.name === "explore" && <ExploreView />}
         {playlistView && (
@@ -129,6 +132,7 @@ export default function App() {
       <PlayerBar />
       <QueuePanel />
       <NowPlaying />
+      <YouTubeDock />
       <PlaylistPicker />
       <Toasts />
     </div>

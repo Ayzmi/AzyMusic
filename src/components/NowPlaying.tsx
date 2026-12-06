@@ -47,7 +47,12 @@ export function NowPlaying() {
     setLyrics(null);
 
     api
-      .fetchLyrics(current.title, current.artist, current.album, current.duration)
+      .fetchLyrics(
+        current.lyricsTitle ?? current.title,
+        current.lyricsArtist ?? current.artist,
+        current.album,
+        current.duration,
+      )
       .then((result) => {
         if (cancelled) return;
         lyricsCache.set(key, result);
@@ -117,22 +122,30 @@ export function NowPlaying() {
                 ? "Local"
                 : current.source === "audius"
                   ? "Audius"
-                  : "Preview"}
+                  : current.source === "youtube"
+                    ? "YouTube"
+                    : "Preview"}
             </span>
-            {current.source === "preview" && current.externalUrl && (
-              <button
-                type="button"
-                className="np-open"
-                onClick={() => {
-                  openUrl(current.externalUrl!).catch(() => {
-                    toast("Could not open the link in your browser.", "error");
-                  });
-                }}
-              >
-                <ExternalLink size={13} />
-                Open full song
-              </button>
-            )}
+            {current.externalUrl &&
+              (current.source === "preview" ||
+                current.source === "youtube") && (
+                <button
+                  type="button"
+                  className={`np-open ${
+                    current.source === "youtube" ? "youtube" : ""
+                  }`}
+                  onClick={() => {
+                    openUrl(current.externalUrl!).catch(() => {
+                      toast("Could not open the link in your browser.", "error");
+                    });
+                  }}
+                >
+                  <ExternalLink size={13} />
+                  {current.source === "youtube"
+                    ? "Open on YouTube"
+                    : "Open full song"}
+                </button>
+              )}
           </div>
           <button
             type="button"
@@ -159,6 +172,11 @@ export function NowPlaying() {
             {current.source === "preview" && (
               <p className="np-preview-note">
                 30-second preview from {current.store ?? "the official service"}.
+              </p>
+            )}
+            {current.source === "youtube" && (
+              <p className="np-preview-note youtube">
+                Playing from YouTube's official player. Ads support creators.
               </p>
             )}
 

@@ -1,4 +1,12 @@
-import { Compass, Home, LibraryBig, ListMusic, Plus, Search } from "lucide-react";
+import {
+  Compass,
+  Home,
+  LibraryBig,
+  ListMusic,
+  Plus,
+  Search,
+  Youtube,
+} from "lucide-react";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import type { LucideIcon } from "lucide-react";
@@ -11,6 +19,7 @@ import { Logo } from "./Logo";
 const NAV_ITEMS: { view: View; label: string; icon: LucideIcon }[] = [
   { view: { name: "home" }, label: "Home", icon: Home },
   { view: { name: "search" }, label: "Search", icon: Search },
+  { view: { name: "youtube" }, label: "YouTube", icon: Youtube },
   { view: { name: "explore" }, label: "Explore", icon: Compass },
   { view: { name: "library" }, label: "Library", icon: LibraryBig },
 ];

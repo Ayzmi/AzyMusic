@@ -88,6 +88,9 @@ export function TrackList({
                   {track.source === "preview" && (
                     <span className="preview-tag">Preview</span>
                   )}
+                  {track.source === "youtube" && (
+                    <span className="youtube-tag">YouTube</span>
+                  )}
                 </div>
                 <div className="tr-sub">{track.artist}</div>
               </div>
@@ -114,21 +117,29 @@ export function TrackList({
                   <Plus size={16} />
                 </button>
               )}
-              {track.source === "preview" && track.externalUrl && (
-                <button
-                  type="button"
-                  className="row-action"
-                  title={`Open in ${track.store ?? "the official service"}`}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    openUrl(track.externalUrl!).catch(() => {
-                      toast("Could not open the link in your browser.", "error");
-                    });
-                  }}
-                >
-                  <ExternalLink size={15} />
-                </button>
-              )}
+              {track.externalUrl &&
+                (track.source === "preview" || track.source === "youtube") && (
+                  <button
+                    type="button"
+                    className="row-action"
+                    title={
+                      track.source === "youtube"
+                        ? "Open on YouTube"
+                        : `Open in ${track.store ?? "the official service"}`
+                    }
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      openUrl(track.externalUrl!).catch(() => {
+                        toast(
+                          "Could not open the link in your browser.",
+                          "error",
+                        );
+                      });
+                    }}
+                  >
+                    <ExternalLink size={15} />
+                  </button>
+                )}
               {onRemove && (
                 <button
                   type="button"

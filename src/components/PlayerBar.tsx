@@ -68,7 +68,7 @@ export function PlayerBar() {
             <>
               <div className="pb-title muted">Nothing playing</div>
               <div className="pb-artist">
-                Add a folder or play from Audius
+                Add a folder, explore Audius, or search YouTube
               </div>
             </>
           )}
@@ -79,7 +79,9 @@ export function PlayerBar() {
               ? "Local"
               : current.source === "audius"
                 ? "Audius"
-                : "Preview"}
+                : current.source === "youtube"
+                  ? "YouTube"
+                  : "Preview"}
           </span>
         )}
       </div>

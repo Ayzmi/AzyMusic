@@ -1,5 +1,12 @@
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { Compass, ExternalLink, Loader2, Search, X } from "lucide-react";
+import {
+  Compass,
+  ExternalLink,
+  Loader2,
+  Search,
+  X,
+  Youtube,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { TrackList } from "../components/TrackList";
 import { api } from "../lib/api";
@@ -274,6 +281,13 @@ export function SearchView() {
               </p>
             </div>
             <div className="platform-links">
+              <button
+                type="button"
+                className="btn primary small"
+                onClick={() => setView({ name: "youtube", query: q })}
+              >
+                <Youtube size={15} /> Play full songs on YouTube
+              </button>
               <button
                 type="button"
                 className="platform-btn spotify"

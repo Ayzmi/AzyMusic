@@ -3,6 +3,7 @@ import { create } from "zustand";
 export type View =
   | { name: "home" }
   | { name: "search" }
+  | { name: "youtube"; query?: string }
   | { name: "library" }
   | { name: "explore" }
   | { name: "playlist"; id: number; title: string };
